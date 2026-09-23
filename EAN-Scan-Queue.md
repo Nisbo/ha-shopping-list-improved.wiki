@@ -1,0 +1,72 @@
+# EAN Scan Queue
+
+> Requires **3.2.0-BETA-2.1 or newer**. The workflow described here reflects **3.2.0-BETA-4.1**.
+
+The queue allows several products to be scanned without waiting for each product dialog to finish.
+
+## How it works
+
+- Every accepted barcode is placed in a queue for the current card and browser.
+- Repeated scans of the same EAN are combined and increase its scan quantity.
+- Known products can be processed automatically.
+- Products requiring a category or name open the review dialog one after another.
+- The current dialog shows how many active scans remain behind it.
+
+The queue is stored in the browser's local storage. It is separate for each card identity and is not synchronized between devices. Product records in the optional EAN database are stored centrally in Home Assistant and are synchronized.
+
+## Review actions
+
+When a product review dialog is open:
+
+- **Add** confirms and adds the product.
+- **Later** defers the current product and continues with the other active scans.
+- **Discard** permanently removes only the current scan from the queue.
+
+Clicking outside the dialog is disabled during queue processing, preventing an accidental tap from blocking later scans.
+
+## Example workflow
+
+Assume these products are scanned in order:
+
+1. Pepsi — known
+2. Unknown product A
+3. Coca-Cola — known
+4. Unknown product B
+
+The card processes Pepsi, then opens Unknown A. Selecting **Later** continues to Coca-Cola and then Unknown B. After both unknown products have been deferred, the card shows:
+
+```text
+2 EAN scans are still waiting to be processed.
+
+[Process now] [Later]
+```
+
+- **Process now** starts another pass over all deferred scans.
+- **Later** closes the workflow and keeps those scans available in Admin Options.
+
+## Refreshing the dashboard
+
+Deferred scans remain stored after a dashboard reload, but the processing dialog does not open automatically.
+
+A new scan is processed on its own and does not automatically reopen older deferred scans. If the same EAN is scanned again, its existing queue entry is reactivated and its quantity is increased.
+
+## Admin Options
+
+Admin Options displays the total number of pending scans and provides:
+
+- **Process** — reactivate and process every pending scan.
+- **Clear** — permanently remove the complete queue for this card and browser.
+
+Use **Discard** in the product review dialog when only one entry should be removed. Use **Clear** only when the complete local queue should be deleted.
+
+## Input fields
+
+The normal product name and quantity fields are cleared after a product is added, deferred, or discarded. During processing they temporarily display the EAN and combined scan quantity of the active queue entry.
+
+## Important limitations
+
+- The queue belongs to one browser and card identity.
+- Clearing browser storage removes the queue.
+- The queue is not a replacement for the central EAN product database.
+- Products with a learned category can be added automatically without a review dialog.
+- Only one visible card should process a particular scanner address at a time.
