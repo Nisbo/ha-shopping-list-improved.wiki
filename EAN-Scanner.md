@@ -2,7 +2,7 @@
 
 > Available since **3.2.0-BETA-1.0**. Some features on this page require **3.2.0-BETA-4.1 or newer**.
 
-The card can receive barcodes from the Bluetooth scanner listed below through Home Assistant, look up product information, and add products to the visible shopping list.
+The card can look up products from EANs entered manually, scanned with the built-in phone camera over HTTPS, or received through Home Assistant from the optional Bluetooth scanner listed below. Found products can then be added to the visible shopping list.
 
 Related pages:
 
