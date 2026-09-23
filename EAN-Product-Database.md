@@ -1,6 +1,6 @@
 # EAN Product Database
 
-> Requires **3.2.0-BETA-2.1 or newer**. Script output described on related pages requires **3.2.0-BETA-4.1 or newer**.
+> Requires **3.2.0-BETA-2.1 or newer**. Database management requires **3.2.0-BETA-4.3**; fill mode requires **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-4.6**.
 
 The card can use a dedicated Home Assistant To-do list as a central product database. Learned products and category assignments are then available to every browser and device using that database.
 
@@ -60,7 +60,9 @@ The source card information is stored for reference. It does not currently restr
 
 When a new product is found and confirmed, the card saves its product data and selected category. Future scans can reuse the stored category and normally skip the category dialog.
 
-If the displayed product name is edited, the custom base name is saved while the original brand, package quantity, and image URL remain available separately.
+If the displayed product name is edited, that exact name is saved as the final shopping-list name. The original brand, package quantity, and image URL remain available separately as metadata. When a database record is used later, the card does not append its brand or package quantity again.
+
+Different EANs may deliberately use the same final product name. For example, several brands or package sizes can all be stored as `Milk`. Scanning any of those EANs then adds or increments the same shopping-list item.
 
 The database has priority over the local EAN file and Open Food Facts. A known database record therefore avoids another online product request.
 
@@ -72,16 +74,67 @@ When a scan is processed, the card warns if invalid database entries were found.
 
 Do not manually use this To-do list for shopping items or general tasks.
 
-## Editing or removing a product
+## Open the database manager
 
-Product records are normal items in the selected To-do list, but their description format must remain valid. The safest way to correct a product is:
+> Requires **3.2.0-BETA-4.3 or newer**.
 
-1. Remove the incorrect record from the EAN database list.
-2. Scan the product again.
-3. Enter the desired name and category in the card.
+Open the card's **Admin Options**. The EAN section shows:
 
-Manual JSON editing is possible but malformed records will be ignored.
+```text
+EAN database: 10 products
+```
+
+Select the product count to open the database manager. If invalid entries exist, their count is shown as a separate red button that opens the same manager.
+
+The manager provides:
+
+- Live search across product name, brand, and category
+- Sorting by product name
+- Sorting by category and then product name, with category headings
+- A separate **No category** group
+- A list of invalid records that can be deleted
+
+Product images are not loaded in the result list. They are loaded only after a product is opened for editing.
+
+## Edit a product
+
+Select a product in the database manager. You can:
+
+- Change its final product name
+- Change or remove its category
+- Delete the record
+- Request current product data from Open Food Facts
+
+EAN, brand, and package quantity are displayed as read-only information. An Open Food Facts refresh first shows a labeled preview containing product name, brand, package quantity, and image. Applying that preview updates brand, package quantity, and image, while preserving the custom product name and selected category. Save the product to write the changes to the To-do list.
+
+The EAN itself cannot be changed. Delete the record and scan the correct EAN when the stored code is wrong.
+
+## Database fill mode
+
+> Requires **3.2.0-BETA-4.4 or newer**.
+
+Fill mode lets you scan and maintain products without adding them to the shopping list:
+
+1. Open **Admin Options**.
+2. Select the EAN database product count.
+3. Select **Start fill mode**.
+4. Scan products or enter an EAN in the normal input field.
+
+The database and Admin Options dialogs close, and the card displays a notice that fill mode is active.
+
+- A new EAN is looked up and opens the product review dialog. Confirming it saves the product only to the EAN database.
+- A queued unknown EAN can be retried, entered manually, deferred, or discarded through the normal queue workflow.
+- A known EAN opens the editor and clearly indicates that the existing database record will be updated.
+- No product is added to the shopping list while this mode is active.
+
+Select **End fill mode** in the notice to return to normal shopping mode. Reloading the dashboard also ends fill mode because the active mode is session-only.
+
+Queue entries remember whether they were created for normal shopping, database fill, or removal. If a database-fill scan is deferred and processed later from Admin Options, it remains a database operation and is not added to the shopping list.
+
+## Manual editing
+
+Product records remain normal items in the selected To-do list, but their description format must remain valid. Use the card's database manager whenever possible. Manual JSON editing is possible, but malformed records are ignored and shown as invalid entries.
 
 ## Database status
 
-Admin Options displays the number of valid products currently loaded from the EAN database. The value counts valid records only.
+Admin Options displays the number of valid products currently loaded from the EAN database. The value counts valid records only and opens the database manager when selected. Invalid records are counted separately.

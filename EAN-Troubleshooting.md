@@ -1,6 +1,6 @@
 # EAN Troubleshooting
 
-> This page describes the EAN implementation in **3.2.0-BETA-4.1**.
+> This page describes the EAN implementation in **3.2.0-BETA-4.6**.
 
 ## A real scanner works but a manually fired test event does not
 
@@ -68,6 +68,29 @@ Refreshing the dashboard does not automatically reopen deferred products. Use **
 The selected To-do list contains one or more entries whose descriptions are not valid EAN database JSON records. These entries are ignored.
 
 Use a dedicated [Home Assistant EAN product database](EAN-Product-Database) and remove unrelated or malformed entries. The normal shopping-list entity must not also be used as the database.
+
+Open **Admin Options** and select the red invalid-entry count to inspect and delete invalid records.
+
+## A stored product gets brand or quantity appended again
+
+Since **3.2.0-BETA-4.5**, the product name stored in the EAN database is treated as the final shopping-list name. Brand and package quantity remain metadata and are not appended again for database records.
+
+Open **Admin Options → EAN database**, select the product, and save the exact name that should appear in the shopping list.
+
+## Removal mode cannot find a product
+
+Removal mode deliberately searches for the exact product name returned by EAN lookup. For a database hit, this is the final name stored in the EAN database. Check that:
+
+- The EAN can be resolved by the configured EAN database, local EAN file, or Open Food Facts.
+- The resolved product name exactly matches the shopping-list item name.
+- The shopping-list item was not renamed after being added.
+- The correct shopping-list card is currently visible.
+
+Brand and package quantity metadata are not alternative names. The card does not guess which differently named item should be removed.
+
+## The list stays filtered after a removal scan
+
+Update to **3.2.0-BETA-4.6 or newer**. The card clears the temporary EAN filter and immediately renders the full list again after processing a removal.
 
 ## Brand is locked in the product dialog
 

@@ -1,6 +1,6 @@
 # EAN Scan Queue
 
-> Requires **3.2.0-BETA-2.1 or newer**. The workflow described here reflects **3.2.0-BETA-4.1**.
+> Requires **3.2.0-BETA-2.1 or newer**. Multiple scan modes require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-4.6**.
 
 The queue allows several products to be scanned without waiting for each product dialog to finish.
 
@@ -11,6 +11,9 @@ The queue allows several products to be scanned without waiting for each product
 - Known products can be processed automatically.
 - Products requiring a category or name open the review dialog one after another.
 - The current dialog shows how many active scans remain behind it.
+- Every queue entry remembers the mode in which it was scanned: normal shopping, database fill, or removal.
+
+Repeated scans are combined only when both their EAN and scan mode match. The same EAN scanned once for normal shopping and once in database fill mode therefore remains two separate operations. Database-fill entries are processed before other active entries so the newly stored data can be used by later shopping scans.
 
 The queue is stored in the browser's local storage. It is separate for each card identity and is not synchronized between devices. Product records in the optional [Home Assistant EAN product database](EAN-Product-Database) are stored centrally in a dedicated To-do list that you create yourself and reserve for EAN records. These records are synchronized between devices.
 
@@ -59,6 +62,12 @@ Admin Options displays the total number of pending scans and provides:
 - **Process** — reactivate and process every pending scan.
 - **Clear** — permanently remove the complete queue for this card and browser.
 
+The status also shows separate counts for:
+
+- Shopping list
+- EAN database
+- Removals
+
 Use **Discard** in the product review dialog when only one entry should be removed. Use **Clear** only when the complete local queue should be deleted.
 
 ## Input fields
@@ -71,4 +80,5 @@ The normal product name and quantity fields are cleared after a product is added
 - Clearing browser storage removes the queue.
 - The queue is not a replacement for the central EAN product database.
 - Products with a learned category can be added automatically without a review dialog.
+- Processing a deferred entry preserves its original scan mode.
 - Only one visible card should process a particular scanner address at a time.

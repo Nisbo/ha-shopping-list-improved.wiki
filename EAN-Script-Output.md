@@ -1,6 +1,6 @@
 # EAN Script Output
 
-> Requires **3.2.0-BETA-4.1 or newer**.
+> Requires **3.2.0-BETA-4.1 or newer**. Database-fill and removal statuses require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-4.6**.
 
 The card can call one Home Assistant script during the EAN workflow. The script receives a status and product information and can provide notifications, speech, sounds, logging, inventory updates, or any other Home Assistant action.
 
@@ -45,6 +45,10 @@ One physical scan can generate several statuses.
 | `product_review_required` | The product/category review dialog was opened. |
 | `product_added` | A new shopping-list item was added successfully. |
 | `product_quantity_increased` | The item already existed and its shopping-list quantity was increased. |
+| `database_product_saved` | A product was created or updated successfully in database fill mode. Nothing was added to the shopping list. |
+| `product_quantity_decreased` | Removal mode found the item and reduced its shopping-list quantity. |
+| `product_removed` | Removal mode removed the final remaining shopping-list item. |
+| `product_not_in_list` | Removal mode found the EAN product but no shopping-list item with the exact stored name. |
 | `product_deferred` | The scan was moved to Later. |
 | `product_discarded` | The scan was discarded. |
 | `error` | An EAN database or shopping-list operation failed. |
@@ -66,6 +70,31 @@ product_found
 product_quantity_increased
 ```
 
+Database fill or update:
+
+```text
+scan_received
+product_found
+product_review_required
+database_product_saved
+```
+
+Removal with more than one item remaining:
+
+```text
+scan_received
+product_found
+product_quantity_decreased
+```
+
+Removal of the final item:
+
+```text
+scan_received
+product_found
+product_removed
+```
+
 Unknown product deferred for later:
 
 ```text
@@ -80,6 +109,10 @@ For speech output, the most useful statuses are usually:
 product_review_required
 product_added
 product_quantity_increased
+database_product_saved
+product_quantity_decreased
+product_removed
+product_not_in_list
 product_not_found
 error
 ```
@@ -116,6 +149,7 @@ The card always sends the same variable names. Values that are not available at 
 | `list_entity` | Shopping-list entity used by the card. |
 | `scanner_address` | Bluetooth address received with the scan. |
 | `scanner_source` | Scanner source such as `ble_direct` or `sensor_state`. |
+| `scan_mode` | Mode assigned when the scan entered the queue: `shopping`, `database`, or `shopping_remove`. |
 | `card_id` | Internal identity based on card mode and list entity. |
 | `error` | Error text for the `error` status. |
 
@@ -181,6 +215,10 @@ sequence:
       {{ status in [
         'product_added',
         'product_quantity_increased',
+        'database_product_saved',
+        'product_quantity_decreased',
+        'product_removed',
+        'product_not_in_list',
         'product_review_required',
         'product_not_found',
         'error'
@@ -192,6 +230,14 @@ sequence:
           Product added
         {% elif status == 'product_quantity_increased' %}
           Quantity increased
+        {% elif status == 'database_product_saved' %}
+          Database product saved
+        {% elif status == 'product_quantity_decreased' %}
+          Quantity decreased
+        {% elif status == 'product_removed' %}
+          Product removed
+        {% elif status == 'product_not_in_list' %}
+          Product not in list
         {% elif status == 'product_review_required' %}
           Product review required
         {% elif status == 'product_not_found' %}
@@ -218,6 +264,7 @@ sequence:
         **Category:** {{ category }}
         {% endif %}
         **Scan quantity:** {{ scan_quantity | default(1) }}
+        **Scan mode:** `{{ scan_mode | default('shopping') }}`
         {% if error | default('') %}
 
         **Error:** {{ error }}
@@ -301,6 +348,8 @@ The selected script is not limited to feedback. It can use the same variables to
 - Send data to MQTT, a webhook, or another integration
 
 Use `product_added` when an action should run only after the shopping-list operation succeeded. Use `product_found` when the product should be processed before the user confirms it.
+
+Use `database_product_saved` for actions that should run only after database maintenance succeeds. Use `product_quantity_decreased` and `product_removed` for inventory or removal feedback. `product_not_in_list` is useful for a warning when the scanned product cannot be removed from the current shopping list.
 
 ## Where to find the output
 

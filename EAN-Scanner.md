@@ -1,6 +1,6 @@
 # EAN Scanner
 
-> Available since **3.2.0-BETA-1.0**. Some features on this page require **3.2.0-BETA-4.1 or newer**.
+> Available since **3.2.0-BETA-1.0**. This page reflects **3.2.0-BETA-4.6**.
 
 The card can look up products from EANs entered manually, scanned with the built-in phone camera over HTTPS, or received through Home Assistant from the optional Bluetooth scanner listed below. Found products can then be added to the visible shopping list.
 
@@ -76,6 +76,7 @@ ean_file: /local/ean.txt
 show_ean_brand: true
 show_ean_quantity: true
 ean_create_chip: false
+ean_remove_mode: false
 ean_scanner_mac: "AA:FC:87:59:04:38"
 ean_database_entity: todo.ean_database
 ean_script_enabled: false
@@ -85,9 +86,10 @@ ean_script_entity: script.shopping_list_ean_handler
 | Option | Default | Description |
 | --- | --- | --- |
 | `ean_file` | Empty | Optional local EAN text file. |
-| `show_ean_brand` | `false` | Adds the brand when it is not already contained in the product name. |
-| `show_ean_quantity` | `false` | Adds the package quantity to the generated name. |
+| `show_ean_brand` | `false` | Adds the brand to names generated from new lookup data when it is not already contained in the product name. |
+| `show_ean_quantity` | `false` | Adds the package quantity to names generated from new lookup data. |
 | `ean_create_chip` | `false` | Creates a local browser chip for an added scan when local chips are enabled globally. |
+| `ean_remove_mode` | `false` | Allows a one-second long press on the Add button to activate [removal mode](#removal-mode). |
 | `ean_scanner_mac` | Empty | Bluetooth address of the scanner accepted by this card. |
 | `ean_database_entity` | Empty | Optional dedicated To-do entity used as a shared [EAN product database](EAN-Product-Database). Create it yourself and reserve it exclusively for EAN product records. |
 | `ean_script_enabled` | `false` | Enables Home Assistant script calls during the scan workflow. |
@@ -161,6 +163,25 @@ The **Brand** and **Quantity** controls rebuild the visible product name immedia
 If the brand is already contained in the product name, the Brand control is active but locked and the card explains why it will not be appended again.
 
 A known product with a stored category is normally added without opening the review dialog.
+
+The product name saved in the Home Assistant EAN database is the final shopping-list name. Brand and package quantity remain available as separate metadata, but are not appended again when that database record is used. This allows several EANs to deliberately point to the same simple name, such as `Milk`.
+
+## Removal mode
+
+> Requires **3.2.0-BETA-4.4 or newer**.
+
+Removal mode uses a scan to reduce or remove an item from the current shopping list:
+
+1. Enable **Enable removal mode by long press** under **Card editor → EAN Scanner**.
+2. Hold the card's **Add** button for one second.
+3. The button changes to **Removal active**.
+4. Scan products that should be taken from the list.
+
+The card looks up the EAN and searches for the exact resolved product name. For a database hit, this is the final name stored in the EAN database. If the shopping-list quantity is greater than one, it is reduced by one scan quantity. At quantity one, the item is removed without an additional deletion dialog. A message is shown when no item with that exact name exists.
+
+A normal click on **Removal active** ends removal mode. Reloading the dashboard also resets the card to normal shopping mode. The Add button must be visible to activate this feature.
+
+Product names are intentionally matched exactly. If a shopping-list item is renamed manually, removal by EAN no longer matches it until the EAN database name is changed to the same name.
 
 ## Test without a scanner
 
