@@ -1,6 +1,6 @@
 # EAN Product Database
 
-> Requires **3.2.0-BETA-2.1 or newer**. Database management requires **3.2.0-BETA-4.3**; fill mode requires **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-4.6**.
+> Requires **3.2.0-BETA-2.1 or newer**. Database management requires **3.2.0-BETA-4.3**; fill mode requires **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-6.1**.
 
 The card can use a dedicated Home Assistant To-do list as a central product database. Learned products and category assignments are then available to every browser and device using that database.
 
@@ -44,6 +44,7 @@ Example:
   "schema": 1,
   "ean": "4062139025398",
   "name": "Pepsi Lemon Zero",
+  "originalName": "Pepsi Lemon Zero",
   "brand": "Pepsi",
   "quantity": "1,25 l",
   "imageUrl": "https://images.openfoodfacts.org/...",
@@ -105,9 +106,32 @@ Select a product in the database manager. You can:
 - Delete the record
 - Request current product data from Open Food Facts
 
-EAN, brand, and package quantity are displayed as read-only information. An Open Food Facts refresh first shows a labeled preview containing product name, brand, package quantity, and image. Applying that preview updates brand, package quantity, and image, while preserving the custom product name and selected category. Save the product to write the changes to the To-do list.
+EAN, original Open Food Facts name, brand, and package quantity are displayed as read-only information. An Open Food Facts refresh first shows a labeled preview containing product name, brand, package quantity, and image. Applying that preview updates the original name, brand, package quantity, and image, while preserving the custom product name and selected category. Save the product to write the changes to the To-do list.
 
 The EAN itself cannot be changed. Delete the record and scan the correct EAN when the stored code is wrong.
+
+## Shopping-list indicators
+
+> Requires **3.2.0-BETA-5.0 or newer**. Product metadata and Open Food Facts actions reflect **3.2.0-BETA-6.0**.
+
+Enable **Use EAN database in search suggestions** to include unique final product names from the database in the card's normal suggestions. Several EANs deliberately mapped to the same name produce one suggestion.
+
+Enable **Show EAN icon for assigned items** to display a barcode indicator beside shopping-list items with an exact final-name match. A number is shown when several EANs use that name. Selecting the indicator opens a read-only overview for all matching records. Each entry shows:
+
+- Saved final name as its heading
+- Original Open Food Facts product name
+- EAN
+- Brand
+- Package quantity
+- Category
+
+The EAN row provides a refresh action and a link to the corresponding Open Food Facts product page. Refreshing updates original name, brand, package quantity, and image while preserving the saved final name and category.
+
+Both options are disabled by default.
+
+## Products received through ISL transfer
+
+When an [ISL transfer](EAN-Transfer) reaches a card, an existing local database record has priority. If the EAN is unknown, the complete product snapshot sent by the source card is automatically stored in the receiver's configured EAN database before the target shopping list is changed.
 
 ## Database fill mode
 

@@ -1,6 +1,6 @@
 # EAN Scanner
 
-> Available since **3.2.0-BETA-1.0**. This page reflects **3.2.0-BETA-4.6**.
+> Available since **3.2.0-BETA-1.0**. This page reflects **3.2.0-BETA-6.1**.
 
 The card can look up products from EANs entered manually, scanned with the built-in phone camera over HTTPS, or received through Home Assistant from the optional Bluetooth scanner listed below. Found products can then be added to the visible shopping list.
 
@@ -9,6 +9,7 @@ Related pages:
 - [EAN product database](EAN-Product-Database)
 - [EAN scan queue](EAN-Scan-Queue)
 - [EAN script output](EAN-Script-Output)
+- [ISL transfer list](EAN-Transfer)
 - [EAN troubleshooting](EAN-Troubleshooting)
 
 ## Required integration and hardware
@@ -81,6 +82,12 @@ ean_scanner_mac: "AA:FC:87:59:04:38"
 ean_database_entity: todo.ean_database
 ean_script_enabled: false
 ean_script_entity: script.shopping_list_ean_handler
+ean_database_suggestions: false
+show_ean_database_badge: false
+ean_transfer_mode: disabled
+ean_transfer_entity: todo.isl_transfer_list
+ean_transfer_target_entity: todo.weekly_shopping
+ean_transfer_actions: both
 ```
 
 | Option | Default | Description |
@@ -94,6 +101,12 @@ ean_script_entity: script.shopping_list_ean_handler
 | `ean_database_entity` | Empty | Optional dedicated To-do entity used as a shared [EAN product database](EAN-Product-Database). Create it yourself and reserve it exclusively for EAN product records. |
 | `ean_script_enabled` | `false` | Enables Home Assistant script calls during the scan workflow. |
 | `ean_script_entity` | Empty | Script receiving scan status and product variables. |
+| `ean_database_suggestions` | `false` | Includes final names from the EAN database in search suggestions. |
+| `show_ean_database_badge` | `false` | Shows a barcode indicator beside shopping items with matching EAN records. |
+| `ean_transfer_mode` | `disabled` | Controls sending and receiving through an [ISL transfer list](EAN-Transfer). |
+| `ean_transfer_entity` | Empty | Dedicated To-do entity used as the ISL transfer queue. |
+| `ean_transfer_target_entity` | Empty | Target list used when sending. Ignored in receive-only and disabled modes. |
+| `ean_transfer_actions` | `both` | Sends add scans, removal scans, or both. |
 
 ## Enable the card on a device
 
@@ -182,6 +195,16 @@ The card looks up the EAN and searches for the exact resolved product name. For 
 A normal click on **Removal active** ends removal mode. Reloading the dashboard also resets the card to normal shopping mode. The Add button must be visible to activate this feature.
 
 Product names are intentionally matched exactly. If a shopping-list item is renamed manually, removal by EAN no longer matches it until the EAN database name is changed to the same name.
+
+## Database suggestions and indicators
+
+Enable `ean_database_suggestions` to add unique final names from the EAN database to normal search suggestions. Multiple EANs with the same final name produce one suggestion.
+
+Enable `show_ean_database_badge` to show a discreet barcode indicator beside shopping-list items whose exact final name has one or more database records. Selecting it opens product details, Open Food Facts links, and refresh controls. See [EAN product database](EAN-Product-Database#shopping-list-indicators).
+
+## Transfer scans between lists
+
+BETA-6.1 can route resolved add and removal scans through a persistent To-do queue. See [ISL transfer list](EAN-Transfer) for configuration, product priority, and delivery safeguards.
 
 ## Test without a scanner
 

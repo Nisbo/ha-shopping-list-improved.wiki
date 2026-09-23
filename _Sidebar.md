@@ -13,6 +13,7 @@
 - [Product database](EAN-Product-Database)
 - [Scan queue](EAN-Scan-Queue)
 - [Script output](EAN-Script-Output)
+- [ISL transfer list](EAN-Transfer)
 - [EAN troubleshooting](EAN-Troubleshooting)
 
 ### Reference

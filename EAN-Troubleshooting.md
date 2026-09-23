@@ -1,6 +1,6 @@
 # EAN Troubleshooting
 
-> This page describes the EAN implementation in **3.2.0-BETA-4.6**.
+> This page describes the EAN implementation in **3.2.0-BETA-6.1**.
 
 ## A real scanner works but a manually fired test event does not
 
@@ -126,3 +126,22 @@ This is expected. `scan_received` is emitted before product lookup. Use `product
 `logbook.log` writes to **Activity**, not **Settings → System → Logs**. Open the Activity page or `/logbook`.
 
 Use persistent notifications during testing when highly visible output is preferred.
+
+
+## ISL transfer list
+
+If scans are not transferred, verify that:
+
+- Every participating card uses the same dedicated `ean_transfer_entity`.
+- The transfer entity is a To-do list that supports descriptions.
+- It is not also used as a shopping list or EAN database.
+- A sender has `ean_transfer_mode: send` or `send_receive`.
+- A sender has a valid `ean_transfer_target_entity` different from its own shopping list.
+- `ean_transfer_actions` includes the current add or removal action.
+- A receiver has `ean_transfer_mode: receive` or `send_receive`.
+- The receiver card's own `entity` exactly matches the transfer destination.
+- The receiving card is visible.
+
+Entries with `failed`, `processing`, or `completed` in their JSON description are deliberately not executed as new pending work. Check the target shopping list before changing or deleting an ambiguous record. A completed record that remains in the queue means the target action succeeded but deletion could not be confirmed.
+
+The transfer list is persistent, but its processing is still performed by a visible frontend card. It does not replace a backend integration.

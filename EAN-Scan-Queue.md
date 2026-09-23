@@ -1,6 +1,6 @@
 # EAN Scan Queue
 
-> Requires **3.2.0-BETA-2.1 or newer**. Multiple scan modes require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-4.6**.
+> Requires **3.2.0-BETA-2.1 or newer**. Multiple scan modes require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-6.1**.
 
 The queue allows several products to be scanned without waiting for each product dialog to finish.
 
@@ -16,6 +16,8 @@ The queue allows several products to be scanned without waiting for each product
 Repeated scans are combined only when both their EAN and scan mode match. The same EAN scanned once for normal shopping and once in database fill mode therefore remains two separate operations. Database-fill entries are processed before other active entries so the newly stored data can be used by later shopping scans.
 
 The queue is stored in the browser's local storage. It is separate for each card identity and is not synchronized between devices. Product records in the optional [Home Assistant EAN product database](EAN-Product-Database) are stored centrally in a dedicated To-do list that you create yourself and reserve for EAN records. These records are synchronized between devices.
+
+When scan transfer is enabled, unknown products are still resolved and confirmed on the sending card. The completed add or removal action is then written to the separate [ISL transfer list](EAN-Transfer). A retry of the same locally queued scan reuses its transfer ID so the sender can recognize an already-created transfer record. Database-fill entries are never transferred.
 
 When script output is enabled, every accepted scan emits `scan_received` immediately. A scan waiting behind an open product dialog emits its lookup and result statuses only when that queue entry is processed. See [EAN script output](EAN-Script-Output#status-timing-while-the-queue-is-open).
 

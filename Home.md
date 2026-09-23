@@ -15,4 +15,4 @@ Welcome to the documentation for **Improved Shopping List Card**, a custom Home 
 
 The EAN scanner documentation is the first completed section. The other sections will be expanded over time.
 
-> The EAN documentation reflects **3.2.0-BETA-4.6**. Individual pages state when a feature was introduced.
+> The EAN documentation reflects **3.2.0-BETA-6.1**. Individual pages state when a feature was introduced.

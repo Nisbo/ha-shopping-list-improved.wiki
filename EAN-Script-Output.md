@@ -1,6 +1,6 @@
 # EAN Script Output
 
-> Requires **3.2.0-BETA-4.1 or newer**. Database-fill and removal statuses require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-4.6**.
+> Requires **3.2.0-BETA-4.1 or newer**. Database-fill and removal statuses require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-6.1**.
 
 The card can call one Home Assistant script during the EAN workflow. The script receives a status and product information and can provide notifications, speech, sounds, logging, inventory updates, or any other Home Assistant action.
 
@@ -51,7 +51,9 @@ One physical scan can generate several statuses.
 | `product_not_in_list` | Removal mode found the EAN product but no shopping-list item with the exact stored name. |
 | `product_deferred` | The scan was moved to Later. |
 | `product_discarded` | The scan was discarded. |
-| `error` | An EAN database or shopping-list operation failed. |
+| `transfer_sent` | The resolved scan was saved successfully in the ISL transfer list. |
+| `transfer_completed` | A receiving card applied the transferred action to its shopping list. |
+| `error` | An EAN database, transfer, or shopping-list operation failed. |
 
 Typical new-product flow:
 
@@ -101,6 +103,15 @@ Unknown product deferred for later:
 scan_received
 product_not_found
 product_deferred
+```
+
+Transferred add scan:
+
+```text
+scan_received
+product_found
+transfer_sent        # sending card
+transfer_completed   # receiving card, when script output is configured there
 ```
 
 For speech output, the most useful statuses are usually:
