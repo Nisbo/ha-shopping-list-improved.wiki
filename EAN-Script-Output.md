@@ -77,13 +77,27 @@ product_deferred
 For speech output, the most useful statuses are usually:
 
 ```text
+product_review_required
 product_added
 product_quantity_increased
 product_not_found
 error
 ```
 
-Handling only final statuses avoids several announcements for one scan.
+`product_review_required` is useful for announcing that the user must check the shopping-list card and complete the open dialog. Handling only these actionable or final statuses avoids several announcements for one scan.
+
+## Status timing while the queue is open
+
+Every accepted scan emits `scan_received` immediately. If a product dialog is already open, later scans are added to the queue. Their lookup and subsequent statuses are emitted only when the card starts processing that queue entry. Repeated scans of the same EAN are combined and increase `scan_quantity`.
+
+Example:
+
+```text
+Scan Pepsi       → scan_received → product_found → product_review_required
+Scan Coca-Cola   → scan_received → waits in the queue
+Confirm Pepsi    → product_added
+Process Coca-Cola → product_found → ...
+```
 
 ## Variables
 
@@ -112,40 +126,40 @@ The card always sends the same variable names. Values that are not available at 
 This GUI-ready example creates one persistent Home Assistant notification for every status. It is useful while testing, but can produce several notifications for one scan.
 
 ```yaml
-alias: Einkaufsliste EAN Diagnose
-description: Zeigt alle Statusmeldungen der Improved Shopping List Card
+alias: Shopping List EAN Diagnostics
+description: Shows all status messages from Improved Shopping List Card
 mode: queued
 max: 50
 
 sequence:
   - action: persistent_notification.create
     data:
-      title: "EAN Scanner · {{ status | default('unbekannt') }}"
+      title: "EAN Scanner · {{ status | default('unknown') }}"
       message: |-
-        **Status:** `{{ status | default('unbekannt') }}`
+        **Status:** `{{ status | default('unknown') }}`
 
         **EAN:** `{{ ean | default('') }}`
         {% if name | default('') %}
-        **Artikel:** {{ name }}
+        **Product:** {{ name }}
         {% endif %}
         {% if brand | default('') %}
-        **Marke:** {{ brand }}
+        **Brand:** {{ brand }}
         {% endif %}
         {% if product_quantity | default('') %}
-        **Produktmenge:** {{ product_quantity }}
+        **Package quantity:** {{ product_quantity }}
         {% endif %}
         {% if category | default('') %}
-        **Kategorie:** {{ category }}
+        **Category:** {{ category }}
         {% endif %}
 
-        **Anzahl Scans:** {{ scan_quantity | default(1) }}
-        **Liste:** `{{ list_entity | default('') }}`
+        **Scan quantity:** {{ scan_quantity | default(1) }}
+        **List:** `{{ list_entity | default('') }}`
         {% if scanner_address | default('') %}
         **Scanner:** `{{ scanner_address }}`
         {% endif %}
         {% if error | default('') %}
 
-        **Fehler:** {{ error }}
+        **Error:** {{ error }}
         {% endif %}
 ```
 
@@ -153,11 +167,11 @@ Persistent notifications are shown under the notification bell in Home Assistant
 
 ## Practical example: important notifications only
 
-This example ignores intermediate statuses and creates notifications only for completed additions, unknown products, and errors.
+This example ignores informational intermediate statuses and creates notifications only when an action is required or a final result is available.
 
 ```yaml
-alias: Einkaufsliste EAN Meldungen
-description: Meldet nur wichtige Ergebnisse eines EAN-Scans
+alias: Shopping List EAN Notifications
+description: Reports actionable and final EAN scan results
 mode: queued
 max: 50
 
@@ -167,6 +181,7 @@ sequence:
       {{ status in [
         'product_added',
         'product_quantity_increased',
+        'product_review_required',
         'product_not_found',
         'error'
       ] }}
@@ -174,13 +189,15 @@ sequence:
   - variables:
       status_title: >-
         {% if status == 'product_added' %}
-          Artikel hinzugefügt
+          Product added
         {% elif status == 'product_quantity_increased' %}
-          Anzahl erhöht
+          Quantity increased
+        {% elif status == 'product_review_required' %}
+          Product review required
         {% elif status == 'product_not_found' %}
-          Produkt nicht gefunden
+          Product not found
         {% else %}
-          Fehler
+          Error
         {% endif %}
 
   - action: persistent_notification.create
@@ -188,22 +205,22 @@ sequence:
       title: "EAN Scanner · {{ status_title | trim }}"
       message: |-
         {% if name | default('') %}
-        **Artikel:** {{ name }}
+        **Product:** {{ name }}
         {% endif %}
         **EAN:** `{{ ean | default('') }}`
         {% if brand | default('') %}
-        **Marke:** {{ brand }}
+        **Brand:** {{ brand }}
         {% endif %}
         {% if product_quantity | default('') %}
-        **Produktmenge:** {{ product_quantity }}
+        **Package quantity:** {{ product_quantity }}
         {% endif %}
         {% if category | default('') %}
-        **Kategorie:** {{ category }}
+        **Category:** {{ category }}
         {% endif %}
-        **Anzahl Scans:** {{ scan_quantity | default(1) }}
+        **Scan quantity:** {{ scan_quantity | default(1) }}
         {% if error | default('') %}
 
-        **Fehler:** {{ error }}
+        **Error:** {{ error }}
         {% endif %}
 ```
 
@@ -220,7 +237,7 @@ Add this action to a script if Activity entries are useful:
     message: >-
       Status: {{ status }},
       EAN: {{ ean }},
-      Artikel: {{ name if name else 'noch nicht ermittelt' }}
+      Product: {{ name if name else 'not determined yet' }}
 ```
 
 If `scan_received` should not be logged, wrap it in a condition:
@@ -236,7 +253,7 @@ If `scan_received` should not be logged, wrap it in a condition:
         message: >-
           Status: {{ status }},
           EAN: {{ ean }},
-          Artikel: {{ name if name else 'unbekannt' }}
+          Product: {{ name if name else 'unknown' }}
 ```
 
 ## Optional TTS output
@@ -247,25 +264,27 @@ Replace the example entities with the TTS provider and media player available in
 - if:
     - condition: template
       value_template: >-
-        {{ status in ['product_added', 'product_quantity_increased', 'product_not_found', 'error'] }}
+        {{ status in ['product_added', 'product_quantity_increased', 'product_review_required', 'product_not_found', 'error'] }}
   then:
     - variables:
         spoken_message: >-
           {% if status == 'product_added' %}
-            {{ name }} wurde zur Einkaufsliste hinzugefügt.
+            {{ name }} was added to the shopping list.
           {% elif status == 'product_quantity_increased' %}
-            Die Anzahl von {{ name }} wurde erhöht.
+            The quantity of {{ name }} was increased.
+          {% elif status == 'product_review_required' %}
+            Product review required. Please check the shopping list card.
           {% elif status == 'product_not_found' %}
-            Für die EAN {{ ean }} wurde kein Produkt gefunden.
+            No product was found for EAN {{ ean }}. Please check the shopping list card.
           {% else %}
-            Beim Verarbeiten des Barcodes ist ein Fehler aufgetreten.
+            An error occurred while processing the barcode.
           {% endif %}
 
     - action: tts.speak
       target:
         entity_id: tts.piper
       data:
-        media_player_entity_id: media_player.kueche
+        media_player_entity_id: media_player.kitchen
         message: "{{ spoken_message | trim }}"
 ```
 

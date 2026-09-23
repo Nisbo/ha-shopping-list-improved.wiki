@@ -2,7 +2,7 @@
 
 > Available since **3.2.0-BETA-1.0**. Some features on this page require **3.2.0-BETA-4.1 or newer**.
 
-The card can receive barcodes from a Bluetooth scanner through Home Assistant, look up product information, and add products to the visible shopping list.
+The card can receive barcodes from the Bluetooth scanner listed below through Home Assistant, look up product information, and add products to the visible shopping list.
 
 Related pages:
 
@@ -15,6 +15,10 @@ Related pages:
 
 Scanner support was developed for the **Eyoyo EY-015P Mini 1D/2D Bluetooth Barcode Scanner** in BLE mode.
 
+![Eyoyo EY-015P Mini Wireless QR Barcode Scanner](https://eyoyoscan.com/cdn/shop/products/EyoyoEY-015minipocketscanner2Dbarcodereader.1_1512x.jpg)
+
+- Scanner: [Eyoyo EY-015P Mini Wireless QR Barcode Scanner](https://eyoyoscan.com/collections/wireless-barcode-scanner-hd/products/mini-wireless-qr-barcode-scanner-ey-015p)
+- Amazon Germany: [Eyoyo EY-015P](https://www.amazon.de/dp/B0B6J1JCS6?th=1)
 - Eyoyo integration: <https://github.com/lyntoo/eyoyo-ey015p-ble-ha>
 - Eyoyo manuals and downloads: <https://eyoyoscan.com/pages/download>
 - Home Assistant Bluetooth: <https://www.home-assistant.io/integrations/bluetooth/>
@@ -85,7 +89,7 @@ ean_script_entity: script.shopping_list_ean_handler
 | `show_ean_quantity` | `false` | Adds the package quantity to the generated name. |
 | `ean_create_chip` | `false` | Creates a local browser chip for an added scan when local chips are enabled globally. |
 | `ean_scanner_mac` | Empty | Bluetooth address of the scanner accepted by this card. |
-| `ean_database_entity` | Empty | Optional dedicated To-do entity used as a shared EAN product database. |
+| `ean_database_entity` | Empty | Optional dedicated To-do entity used as a shared [EAN product database](EAN-Product-Database). Create it yourself and reserve it exclusively for EAN product records. |
 | `ean_script_enabled` | `false` | Enables Home Assistant script calls during the scan workflow. |
 | `ean_script_entity` | Empty | Script receiving scan status and product variables. |
 
@@ -116,13 +120,25 @@ Do not keep two enabled cards with the same scanner address visible at the same 
 
 Different visible cards can use different scanners when each card has its own scanner address and list entity.
 
+## Ways to use EAN lookup
+
+The same product lookup is available through three input methods:
+
+1. Scan with the configured Bluetooth scanner.
+2. Enter an EAN manually in the card's normal product-name field and add it.
+3. Scan a numeric EAN with the card's built-in camera scanner.
+
+The built-in camera scanner requires a secure HTTPS connection because browsers restrict camera access on insecure pages. This also applies when the dashboard is opened in the Home Assistant app. Manual entry does not require camera access.
+
 ## Product lookup order
 
 The card searches for product data in this order:
 
-1. Configured Home Assistant EAN database
+1. Configured [Home Assistant EAN product database](EAN-Product-Database)
 2. Configured local EAN file
 3. Open Food Facts
+
+The Home Assistant EAN product database is a dedicated To-do list that you create yourself and reserve exclusively for EAN product records.
 
 The local file supports EAN-8, UPC-12, EAN-13, and GS1-14 entries. Online lookup through Open Food Facts is currently limited to EAN-13.
 
@@ -148,7 +164,7 @@ A known product with a stored category is normally added without opening the rev
 
 ## Test without a scanner
 
-An administrator can fire a test event under **Settings → Developer tools → Events**.
+An administrator can fire a test event under **Settings → Developer tools → Events**. This test uses the card's protected direct-event subscription and therefore requires an administrator account. Normal scans from the physical scanner also update its Home Assistant entity and work through the regular state-change path for non-administrator dashboard users.
 
 Event type:
 

@@ -2,18 +2,18 @@
 
 > This page describes the EAN implementation in **3.2.0-BETA-4.1**.
 
-## The scanner works in one browser but not Fully Kiosk Browser
+## A real scanner works but a manually fired test event does not
 
-Check the Fully Kiosk web console. A non-administrator may see warnings for direct subscriptions to `eyoyo_barcode_scanned` or `call_service` events. The card also supports the scanner integration's state-change path for normal dashboard users.
+Normal scanner operation for non-administrator users uses the Home Assistant `state_changed` event from the scanner entity. A manually fired `eyoyo_barcode_scanned` test event does not update that entity. The card's direct custom-event subscription is protected by Home Assistant and is therefore available only to administrator users.
 
 Verify that:
 
-- Fully Kiosk Browser is current.
-- The Home Assistant user can view the scanner entity and control the selected shopping list and script.
-- The scanner integration updates its entity after each scan.
+- The test is performed with an administrator account.
 - The card is visible in the active dashboard view.
 - Local scan processing is enabled in Admin Options on that device.
 - The configured scanner address matches the event address.
+
+The optional admin-only `call_service` subscription is unrelated to scanner transport. It lets the card refresh sooner when the selected To-do entity is changed through Home Assistant service calls. Normal list display, list actions, physical scanner operation, and non-administrator use do not depend on it.
 
 ## A test event says it was fired but the card does nothing
 
@@ -22,7 +22,7 @@ Verify that:
 - Use the exact scanner address configured on the card.
 - Make sure the card is in Shopping mode.
 - Fire `eyoyo_barcode_scanned`, not an action with that name.
-- Direct custom-event subscriptions can require administrator permissions. A real scanner entity update is the normal path for non-administrator dashboard users.
+- The direct custom-event test requires administrator permissions. A real scanner entity update is the normal path for non-administrator dashboard users.
 
 ## The card shows a red scanner warning
 
@@ -46,7 +46,7 @@ Only one visible card should process a particular scanner address at a time.
 
 ## A product is not found
 
-The card checks the Home Assistant EAN database, local EAN file, and then Open Food Facts. Open Food Facts can return HTTP 404 for unknown products; this is an expected lookup result.
+The card checks the configured [Home Assistant EAN product database](EAN-Product-Database), local EAN file, and then Open Food Facts. The Home Assistant database is a dedicated To-do list that you create and reserve for EAN product records. Open Food Facts can return HTTP 404 for unknown products; this is an expected lookup result.
 
 The unknown-product dialog provides:
 
@@ -67,7 +67,7 @@ Refreshing the dashboard does not automatically reopen deferred products. Use **
 
 The selected To-do list contains one or more entries whose descriptions are not valid EAN database JSON records. These entries are ignored.
 
-Use a dedicated To-do list for the database and remove unrelated or malformed entries. The normal shopping-list entity must not also be used as the database.
+Use a dedicated [Home Assistant EAN product database](EAN-Product-Database) and remove unrelated or malformed entries. The normal shopping-list entity must not also be used as the database.
 
 ## Brand is locked in the product dialog
 

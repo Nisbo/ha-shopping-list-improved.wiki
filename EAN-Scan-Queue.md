@@ -12,7 +12,9 @@ The queue allows several products to be scanned without waiting for each product
 - Products requiring a category or name open the review dialog one after another.
 - The current dialog shows how many active scans remain behind it.
 
-The queue is stored in the browser's local storage. It is separate for each card identity and is not synchronized between devices. Product records in the optional EAN database are stored centrally in Home Assistant and are synchronized.
+The queue is stored in the browser's local storage. It is separate for each card identity and is not synchronized between devices. Product records in the optional [Home Assistant EAN product database](EAN-Product-Database) are stored centrally in a dedicated To-do list that you create yourself and reserve for EAN records. These records are synchronized between devices.
+
+When script output is enabled, every accepted scan emits `scan_received` immediately. A scan waiting behind an open product dialog emits its lookup and result statuses only when that queue entry is processed. See [EAN script output](EAN-Script-Output#status-timing-while-the-queue-is-open).
 
 ## Review actions
 
