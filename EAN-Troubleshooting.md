@@ -1,6 +1,6 @@
 # EAN Troubleshooting
 
-> This page describes the EAN implementation in **3.2.0-BETA-6.1**.
+> This page describes the EAN implementation in **3.2.0-BETA-6.8**.
 
 ## A real scanner works but a manually fired test event does not
 
@@ -141,6 +141,10 @@ If scans are not transferred, verify that:
 - A receiver has `ean_transfer_mode: receive` or `send_receive`.
 - The receiver card's own `entity` exactly matches the transfer destination.
 - The receiving card is visible.
+
+When a receiver is opened with several waiting entries, consecutive transfers for the same product are combined into one quantity change. Different products are intentionally processed one after another and can appear visibly in sequence. This prevents parallel Home Assistant To-do writes from overwriting one another.
+
+If a matching target item is completed, receiving an addition reactivates it. If the item is active, its current quantity is increased.
 
 Entries with `source_pending`, `failed`, `processing`, or `completed` in their JSON description are deliberately not executed as new pending work. `source_pending` means the removal transfer has not yet confirmed the local source-list change. Check the target shopping list before changing or deleting an ambiguous record. A completed record that remains in the queue means the target action succeeded but deletion could not be confirmed.
 

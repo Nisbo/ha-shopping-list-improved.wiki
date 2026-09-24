@@ -1,14 +1,15 @@
 # ISL Transfer List
 
-> Requires **3.2.0-BETA-6.1 or newer**.
+> Requires **3.2.0-BETA-6.1 or newer**. This page reflects **3.2.0-BETA-6.8**.
 
-The ISL transfer list lets one Improved Shopping List card send resolved EAN scan actions to another shopping-list card. A dedicated Home Assistant To-do list acts as a persistent queue, so the sending and receiving cards do not have to be visible at the same time.
+The ISL transfer list lets one Improved Shopping List card send resolved shopping actions to another shopping-list card. A dedicated Home Assistant To-do list acts as a persistent queue, so the sending and receiving cards do not have to be visible at the same time.
 
 Typical uses include:
 
 - Scan products on one dashboard and add them to a shopping list shown on another dashboard.
-- Send removal scans from an inventory-oriented card to another shopping list.
-- Let one card receive external transfers while sending its own scans to a different list.
+- Send removals from an inventory-oriented list to a shopping list.
+- Let one card receive transfers for its own list while sending its scans to a different list.
+- Manually send a quantity from the EAN database manager without changing the local stock.
 
 ## Create the transfer list
 
@@ -22,87 +23,141 @@ The standard Home Assistant Shopping List is unsuitable because it does not supp
 
 ## Card configuration
 
-All options are available under **Card editor → EAN Scanner**.
+All options are available under **Card editor → Sync / Transfer**.
 
 ```yaml
 ean_transfer_mode: send_receive
 ean_transfer_entity: todo.isl_transfer_list
 ean_transfer_target_entity: todo.weekly_shopping
 ean_transfer_actions: both
+ean_transfer_remove_behavior: one_to_one
+ean_transfer_default_minimum_stock:
+ean_transfer_non_ean: off
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `ean_transfer_mode` | `disabled` | `disabled`, `send`, `receive`, or `send_receive`. |
 | `ean_transfer_entity` | Empty | Dedicated To-do entity used as the persistent transfer queue. |
-| `ean_transfer_target_entity` | Empty | Shopping-list entity that receives scans sent by this card. Used only by `send` and `send_receive`; ignored in other modes. |
+| `ean_transfer_target_entity` | Empty | Shopping-list entity that receives actions sent by this card. Used by `send` and `send_receive`; ignored in other modes. |
 | `ean_transfer_actions` | `both` | `add`, `remove`, or `both`. Controls which scan actions are sent. |
+| `ean_transfer_remove_behavior` | `one_to_one` | `one_to_one`, `minimum`, or `off`. Defines the card default for automatic removal transfers. |
+| `ean_transfer_default_minimum_stock` | Empty | Optional card-wide threshold used when removal behavior is `minimum` and a product has no own threshold. |
+| `ean_transfer_non_ean` | `off` | `one_to_one`, `ask`, or `off`. Controls minus-button transfers for items without an EAN database assignment. |
 
-The receiving destination does not need a separate setting. A receiving card accepts only records whose destination matches its own configured `entity`.
+Home Assistant may not visually select a missing value in every select field. The labels include the effective defaults. Saving the editor writes the selected values to the card configuration.
 
-The source card, target shopping list, EAN database, and transfer list must use appropriate separate entities. In particular, the transfer list must not be the card's shopping-list entity or EAN database.
+The receiving destination does not need a separate setting. A receiving card accepts only records whose destination exactly matches its own configured `entity`.
+
+The source list, target shopping list, EAN database, and transfer list must use appropriate separate entities. The target may not be the source card's current list, transfer list, or EAN database.
 
 ## Transfer modes
 
 - **Disabled** — no transfers are sent or received.
-- **Send scans** — normal add scans are written to the transfer list instead of changing the sender's shopping list. A removal scan first decreases the sender's local list and then sends the actually removed quantity as an add operation for the target list.
-- **Receive scans** — transfers addressed to the card's shopping-list entity are processed when the card is visible.
-- **Send and receive scans** — the card can receive transfers for its own list while sending its own scans to another target list.
+- **Send scans** — enabled scan actions are written to the transfer list. Normal add scans go to the target instead of the sender's current shopping list. A removal first changes the sender's current list and then transfers the quantity actually removed.
+- **Receive scans** — matching transfers are processed when the card is connected and visible.
+- **Send and receive scans** — the card receives transfers for its own list and can send its own actions to another target list.
 
 Actions excluded by **Scan actions to transfer** continue to run locally. Database fill mode always remains local and never creates transfer records.
 
 ## Sending workflow
 
-Before a transfer is created, the sending card completes normal product resolution:
+Before an EAN transfer is created, the sender completes normal product resolution:
 
 1. Check its Home Assistant EAN database.
 2. Check the optional local EAN file.
 3. Query Open Food Facts when needed.
 4. Ask for a name or category when user review is required.
-5. Save the confirmed product locally when an EAN database is configured.
+5. Save the confirmed product when an EAN database is configured.
 6. Write the resolved action and complete product snapshot to the transfer list.
 
-Unknown or incomplete products therefore remain in the sender's local [EAN scan queue](EAN-Scan-Queue) until they are confirmed. The database fill mode is not transferred.
+Unknown or incomplete products therefore remain in the sender's local [EAN scan queue](EAN-Scan-Queue) until they are confirmed.
 
-Each transfer contains a unique ID, timestamp, source and destination entities, source operation, destination operation, EAN, scan quantity, status, and a product snapshot containing the final name, original name, brand, package quantity, image URL, and category.
+Each transfer contains a unique ID, timestamp, source and destination entities, source operation, destination operation, EAN when available, quantity, status, and a product snapshot containing final name, original name, brand, package quantity, image URL, and category.
+
+## Removal transfers
+
+The card supports three default behaviors for removals:
+
+- **Transfer 1:1** — every quantity actually removed is sent to the target.
+- **Minimum stock** — a removal is sent when the remaining local quantity reaches or falls below the applicable threshold.
+- **No automatic transfer** — removals are local unless the EAN product has its own minimum-stock value.
+
+Product settings in the EAN database take priority over the card default:
+
+- A product-specific **Minimum stock** overrides the card's default behavior and threshold.
+- **No automatic transfer for this product** disables automatic transfer even when the card default would send it.
+- An empty product minimum uses the card default.
+
+For the card-wide **Minimum stock** behavior, products without a product-specific minimum use `ean_transfer_default_minimum_stock`. If that field is empty, those products are not transferred automatically.
+
+The source list is always changed first. Only the quantity actually removed is released to the target. If the source contains fewer items than requested, only the removed quantity is transferred. If no exact source item exists, nothing is sent.
+
+## Minus button and items without EAN
+
+The normal minus button can also create removal transfers:
+
+- With one exact product-name match in the EAN database, that EAN record is used.
+- With several matching EAN records, the card asks which product should be used.
+- Without a matching EAN record, `ean_transfer_non_ean` decides whether to transfer 1:1, ask every time, or keep the removal local.
+
+Items without EAN support 1:1 transfer only because no product-specific minimum-stock setting exists for them.
+
+## Product controls in the EAN database
+
+Open **Admin Options → EAN database** and edit a product to access transfer-related controls:
+
+- **Stock in this list** shows the current quantity for the product's exact saved name.
+- **Correct stock** changes the local quantity without creating a transfer.
+- **Minimum stock** overrides the card standard for this product.
+- **No automatic transfer for this product** disables automatic removal transfer.
+- **Quantity to transfer manually (without deduction)** sends an amount to the configured target while leaving the local list unchanged.
+
+Older EAN database records remain valid. Missing transfer fields use the current card defaults.
 
 ## Receiving workflow
 
-A receiving card processes matching records in creation order while it is connected and visible.
+A receiving card processes matching records after it becomes connected and visible.
 
 Product priority is:
 
 1. The receiver's own EAN database entry for that EAN.
 2. The product snapshot sent with the transfer.
-3. A retained failed record when neither source provides valid product data.
 
-If the receiver already knows the EAN, its own final name and category take precedence. If the EAN is unknown, the sent snapshot is used and is automatically saved in the receiver's configured EAN database before the shopping list is changed. When no EAN database is configured, the snapshot is used only for that transfer.
+If the receiver already knows the EAN, its saved final name and category take precedence. If the EAN is unknown, the sent snapshot is used and is automatically saved in the receiver's configured EAN database before the shopping list is changed. Without a configured EAN database, the snapshot is used only for that transfer.
 
-A complete transferred product does not open a second review dialog on the receiving card.
+A complete transferred product does not open another product-review dialog. Existing active target items are increased. A matching completed target item is reactivated with the transferred quantity.
 
-A normal transferred add scan adds the target item or increases its quantity. A transferred removal scan behaves as an inventory withdrawal: the exact resolved product is first decreased or removed on the sending card. Only after that succeeds is the actually removed quantity released as `shopping_add` for the target list. If the sender has fewer items than a collected scan quantity requests, only the quantity that was actually removed is transferred. If the item does not exist on the source list, no target transfer is performed.
+### Processing when the target card is opened
+
+Transfers remain in the dedicated To-do queue while the target card is hidden or closed. Opening the dashboard view starts processing automatically.
+
+- Consecutive transfers for the same product are combined into one target-list quantity update.
+- Different products are applied one after another in creation order and may visibly appear in the card one by one.
+- Sequential processing is intentional. Each different product requires its own confirmed Home Assistant To-do update; parallel writes could overwrite one another or change the order.
+- Cleanup of the individual transfer records can continue briefly after the target quantity is already visible.
 
 ## Duplicate protection and confirmation
 
 The transfer queue uses several safeguards:
 
 - Every operation has a unique `transferId`.
-- The sender reuses that ID when a locally queued scan is retried.
-- A removal transfer is created as `source_pending`; the receiver ignores it until the source list was changed successfully.
+- A locally queued scan reuses its ID when retried.
+- A removal transfer starts as `source_pending`; the receiver ignores it until the source change succeeds.
 - The receiver claims a released `pending` entry with a unique token and reads it back before changing the target list.
+- Consecutive identical additions may share one target update, but every original transfer ID is still confirmed and cleaned up separately.
 - Processed IDs are retained locally as an additional safeguard.
-- After changing the target list, the receiver writes `completed` and verifies it.
-- Only then is the transfer item deleted and its absence checked.
+- After the target confirms the expected quantity, records are marked `completed`, verified, and removed.
 
-If target processing fails, the transfer remains with status `failed`. If the target was changed but completion or deletion cannot be confirmed, the record is not automatically executed again and the card displays an error. Inspect the dedicated transfer To-do list before retrying or deleting such an entry.
+If target processing fails, the transfer remains with status `failed`. If the target changed but completion or deletion cannot be confirmed, the record is protected from automatic execution again and the card displays an error. Inspect the target shopping list and transfer To-do list before changing or deleting such an entry.
 
-A frontend card and Home Assistant To-do services cannot provide a fully atomic exactly-once transaction. A browser or Home Assistant failure in the very small interval between changing the target list and saving `completed` can leave an ambiguous record. The conservative status handling avoids automatic retries in that situation, but the affected shopping list and transfer record should be checked manually.
+A frontend card and Home Assistant To-do services cannot provide a fully atomic exactly-once transaction. A browser or Home Assistant failure in the very small interval between changing the target and recording completion can leave an ambiguous record. The conservative status handling reduces duplicate processing, but the affected target and transfer entry should be checked manually.
 
 ## Visibility and multiple receivers
 
 The receiving card must be visible to process its queue. A transfer remains stored until a matching receiver becomes active.
 
-The claim check substantially reduces duplicate processing when the same receiver is open more than once. For the most predictable behavior, keep only one visible receiving card for a particular target list. The source scanner's local enable switch and scanner MAC still control which card initially accepts a physical scan.
+The claim check substantially reduces duplicate processing when the same receiver is open more than once. For predictable behavior, keep only one visible receiving card for a particular target list. The source scanner's local enable switch and scanner MAC still control which card initially accepts a physical scan.
 
 ## Troubleshooting
 

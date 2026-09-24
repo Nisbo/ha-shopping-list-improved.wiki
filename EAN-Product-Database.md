@@ -1,6 +1,6 @@
 # EAN Product Database
 
-> Requires **3.2.0-BETA-2.1 or newer**. Database management requires **3.2.0-BETA-4.3**; fill mode requires **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-6.1**.
+> Requires **3.2.0-BETA-2.1 or newer**. Database management requires **3.2.0-BETA-4.3**; fill mode requires **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-6.8**.
 
 The card can use a dedicated Home Assistant To-do list as a central product database. Learned products and category assignments are then available to every browser and device using that database.
 
@@ -33,6 +33,8 @@ Each product is stored as one To-do item. Its description contains a JSON record
 - Package quantity
 - Product image URL
 - Assigned category
+- Optional product-specific minimum stock
+- Optional automatic-transfer disable flag
 - Source card ID
 - Source shopping-list entity
 - Last update timestamp
@@ -49,6 +51,8 @@ Example:
   "quantity": "1,25 l",
   "imageUrl": "https://images.openfoodfacts.org/...",
   "category": "Getränke",
+  "minimumStock": 2,
+  "automaticTransferDisabled": false,
   "sourceCardId": "shopping::todo.einkaufsliste",
   "sourceEntity": "todo.einkaufsliste",
   "updatedAt": "2026-09-22T13:20:42.244Z"
@@ -89,7 +93,7 @@ Select the product count to open the database manager. If invalid entries exist,
 
 The manager provides:
 
-- Live search across product name, brand, and category
+- Live search across product name, brand, category, and EAN
 - Sorting by product name
 - Sorting by category and then product name, with category headings
 - A separate **No category** group
@@ -103,10 +107,18 @@ Select a product in the database manager. You can:
 
 - Change its final product name
 - Change or remove its category
+- View and correct its quantity in the current shopping list
+- Configure a product-specific minimum stock
+- Disable automatic transfer for that product
+- Manually send a quantity to the configured ISL target without reducing local stock
 - Delete the record
 - Request current product data from Open Food Facts
 
-EAN, original Open Food Facts name, brand, and package quantity are displayed as read-only information. An Open Food Facts refresh first shows a labeled preview containing product name, brand, package quantity, and image. Applying that preview updates the original name, brand, package quantity, and image, while preserving the custom product name and selected category. Save the product to write the changes to the To-do list.
+EAN, original Open Food Facts name, brand, and package quantity are displayed as read-only information. An Open Food Facts refresh first shows a labeled preview containing product name, brand, package quantity, and image. **Apply and save from Open Food Facts** immediately updates the original name, brand, package quantity, and image while preserving the custom product name, category, and transfer settings.
+
+**Correct stock** changes only the item quantity in the current shopping list and does not create an ISL transfer. **Send to target list** creates a transfer for the entered quantity without deducting it locally. A valid send configuration under **Sync / Transfer** is required for manual sending.
+
+Existing database records created by older card versions remain valid. Missing `minimumStock` and `automaticTransferDisabled` fields use the current card defaults.
 
 The EAN itself cannot be changed. Delete the record and scan the correct EAN when the stored code is wrong.
 
@@ -125,13 +137,23 @@ Enable **Show EAN icon for assigned items** to display a barcode indicator besid
 - Package quantity
 - Category
 
-The EAN row provides a refresh action and a link to the corresponding Open Food Facts product page. Refreshing updates original name, brand, package quantity, and image while preserving the saved final name and category.
+The EAN row provides an edit action, a refresh action, and a link to the corresponding Open Food Facts product page. Refreshing updates original name, brand, package quantity, and image while preserving the saved final name, category, and transfer settings. The edit action opens the full product editor.
 
 Both options are disabled by default.
 
 ## Products received through ISL transfer
 
 When an [ISL transfer](EAN-Transfer) reaches a card, an existing local database record has priority. If the EAN is unknown, the complete product snapshot sent by the source card is automatically stored in the receiver's configured EAN database before the target shopping list is changed.
+
+## Minimum stock and transfer settings
+
+Each product can override the card-wide removal behavior configured under **Sync / Transfer**:
+
+- Leave **Minimum stock** empty to use the card standard.
+- Enter a whole number from `0` upward to transfer removals when the remaining local stock reaches or falls below that value.
+- Enable **No automatic transfer for this product** to suppress automatic transfer regardless of the card standard or minimum stock.
+
+These fields affect automatic removal transfers only. Stock correction remains local, and manual sending always uses the amount entered in the product editor.
 
 ## Database fill mode
 

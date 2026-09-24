@@ -1,6 +1,6 @@
 # EAN Scanner
 
-> Available since **3.2.0-BETA-1.0**. This page reflects **3.2.0-BETA-6.1**.
+> Available since **3.2.0-BETA-1.0**. This page reflects **3.2.0-BETA-6.8**.
 
 The card can look up products from EANs entered manually, scanned with the built-in phone camera over HTTPS, or received through Home Assistant from the optional Bluetooth scanner listed below. Found products can then be added to the visible shopping list.
 
@@ -64,7 +64,7 @@ data:
 
 ## Configure the card
 
-All scanner settings are available in the visual card editor under **EAN Scanner**.
+Scanner, product-database, and script settings are available under **Card editor → EAN Scanner**. Cross-list delivery settings are grouped separately under **Card editor → Sync / Transfer**.
 
 Equivalent YAML example:
 
@@ -88,6 +88,9 @@ ean_transfer_mode: disabled
 ean_transfer_entity: todo.isl_transfer_list
 ean_transfer_target_entity: todo.weekly_shopping
 ean_transfer_actions: both
+ean_transfer_remove_behavior: one_to_one
+ean_transfer_default_minimum_stock:
+ean_transfer_non_ean: off
 ```
 
 | Option | Default | Description |
@@ -95,7 +98,7 @@ ean_transfer_actions: both
 | `ean_file` | Empty | Optional local EAN text file. |
 | `show_ean_brand` | `false` | Adds the brand to names generated from new lookup data when it is not already contained in the product name. |
 | `show_ean_quantity` | `false` | Adds the package quantity to names generated from new lookup data. |
-| `ean_create_chip` | `false` | Creates a local browser chip for an added scan when local chips are enabled globally. |
+| `ean_create_chip` | `false` | Creates a local browser chip for a product added through Bluetooth scan, camera scan, manual EAN entry, or an EAN database suggestion when local chips are enabled globally. |
 | `ean_remove_mode` | `false` | Allows a one-second long press on the Add button to activate [removal mode](#removal-mode). |
 | `ean_scanner_mac` | Empty | Bluetooth address of the scanner accepted by this card. |
 | `ean_database_entity` | Empty | Optional dedicated To-do entity used as a shared [EAN product database](EAN-Product-Database). Create it yourself and reserve it exclusively for EAN product records. |
@@ -107,6 +110,9 @@ ean_transfer_actions: both
 | `ean_transfer_entity` | Empty | Dedicated To-do entity used as the ISL transfer queue. |
 | `ean_transfer_target_entity` | Empty | Target list used when sending. Ignored in receive-only and disabled modes. |
 | `ean_transfer_actions` | `both` | Selects which source scan modes trigger a transfer. A transferred removal decreases the source list and adds that quantity to the target list. |
+| `ean_transfer_remove_behavior` | `one_to_one` | Card-wide automatic-removal behavior: transfer 1:1, use minimum stock, or disable automatic transfer. |
+| `ean_transfer_default_minimum_stock` | Empty | Optional card-wide threshold for products without their own minimum stock. |
+| `ean_transfer_non_ean` | `off` | Controls minus-button transfers for items without an exact EAN database assignment. |
 
 ## Enable the card on a device
 
@@ -198,13 +204,15 @@ Product names are intentionally matched exactly. If a shopping-list item is rena
 
 ## Database suggestions and indicators
 
-Enable `ean_database_suggestions` to add unique final names from the EAN database to normal search suggestions. Multiple EANs with the same final name produce one suggestion.
+Enable `ean_database_suggestions` to add unique final names from the EAN database to normal search suggestions. Searching by a stored EAN also returns its product. Multiple EANs with the same final name produce one suggestion.
 
-Enable `show_ean_database_badge` to show a discreet barcode indicator beside shopping-list items whose exact final name has one or more database records. Selecting it opens product details, Open Food Facts links, and refresh controls. See [EAN product database](EAN-Product-Database#shopping-list-indicators).
+Enable `show_ean_database_badge` to show a discreet barcode indicator beside shopping-list items whose exact final name has one or more database records. Selecting it opens product details, editing, Open Food Facts links, and refresh controls. See [EAN product database](EAN-Product-Database#shopping-list-indicators).
 
-## Transfer scans between lists
+## Transfer actions between lists
 
-BETA-6.1 can route resolved scans through a persistent To-do queue. Normal add scans add to the target list. Removal scans first decrease the source list and then add the actually removed quantity to the target list. See [ISL transfer list](EAN-Transfer) for configuration, product priority, and delivery safeguards.
+Resolved scans, removal scans, minus-button actions, and manually requested quantities can be routed through a persistent To-do queue. Removal actions first decrease the source list and then add the quantity actually removed to the target list. Product-specific minimum stock and transfer exceptions can be maintained in the EAN database manager.
+
+Queued transfers are processed when the receiving card becomes visible. Consecutive additions for the same product are combined into one quantity update. Different products are deliberately applied one after another and may visibly appear in sequence. See [ISL transfer list](EAN-Transfer) for the complete configuration, removal rules, and delivery safeguards.
 
 ## Test without a scanner
 

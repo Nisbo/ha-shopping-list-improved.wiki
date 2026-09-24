@@ -1,6 +1,6 @@
 # EAN Script Output
 
-> Requires **3.2.0-BETA-4.1 or newer**. Database-fill and removal statuses require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-6.1**.
+> Requires **3.2.0-BETA-4.1 or newer**. Database-fill and removal statuses require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-6.8**.
 
 The card can call one Home Assistant script during the EAN workflow. The script receives a status and product information and can provide notifications, speech, sounds, logging, inventory updates, or any other Home Assistant action.
 
