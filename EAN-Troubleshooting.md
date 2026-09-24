@@ -142,6 +142,6 @@ If scans are not transferred, verify that:
 - The receiver card's own `entity` exactly matches the transfer destination.
 - The receiving card is visible.
 
-Entries with `failed`, `processing`, or `completed` in their JSON description are deliberately not executed as new pending work. Check the target shopping list before changing or deleting an ambiguous record. A completed record that remains in the queue means the target action succeeded but deletion could not be confirmed.
+Entries with `source_pending`, `failed`, `processing`, or `completed` in their JSON description are deliberately not executed as new pending work. `source_pending` means the removal transfer has not yet confirmed the local source-list change. Check the target shopping list before changing or deleting an ambiguous record. A completed record that remains in the queue means the target action succeeded but deletion could not be confirmed.
 
 The transfer list is persistent, but its processing is still performed by a visible frontend card. It does not replace a backend integration.

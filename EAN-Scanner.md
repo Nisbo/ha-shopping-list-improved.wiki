@@ -106,7 +106,7 @@ ean_transfer_actions: both
 | `ean_transfer_mode` | `disabled` | Controls sending and receiving through an [ISL transfer list](EAN-Transfer). |
 | `ean_transfer_entity` | Empty | Dedicated To-do entity used as the ISL transfer queue. |
 | `ean_transfer_target_entity` | Empty | Target list used when sending. Ignored in receive-only and disabled modes. |
-| `ean_transfer_actions` | `both` | Sends add scans, removal scans, or both. |
+| `ean_transfer_actions` | `both` | Selects which source scan modes trigger a transfer. A transferred removal decreases the source list and adds that quantity to the target list. |
 
 ## Enable the card on a device
 
@@ -204,7 +204,7 @@ Enable `show_ean_database_badge` to show a discreet barcode indicator beside sho
 
 ## Transfer scans between lists
 
-BETA-6.1 can route resolved add and removal scans through a persistent To-do queue. See [ISL transfer list](EAN-Transfer) for configuration, product priority, and delivery safeguards.
+BETA-6.1 can route resolved scans through a persistent To-do queue. Normal add scans add to the target list. Removal scans first decrease the source list and then add the actually removed quantity to the target list. See [ISL transfer list](EAN-Transfer) for configuration, product priority, and delivery safeguards.
 
 ## Test without a scanner
 

@@ -45,7 +45,7 @@ The source card, target shopping list, EAN database, and transfer list must use 
 ## Transfer modes
 
 - **Disabled** — no transfers are sent or received.
-- **Send scans** — selected scan actions are written to the transfer list instead of changing the sender's shopping list.
+- **Send scans** — normal add scans are written to the transfer list instead of changing the sender's shopping list. A removal scan first decreases the sender's local list and then sends the actually removed quantity as an add operation for the target list.
 - **Receive scans** — transfers addressed to the card's shopping-list entity are processed when the card is visible.
 - **Send and receive scans** — the card can receive transfers for its own list while sending its own scans to another target list.
 
@@ -64,7 +64,7 @@ Before a transfer is created, the sending card completes normal product resoluti
 
 Unknown or incomplete products therefore remain in the sender's local [EAN scan queue](EAN-Scan-Queue) until they are confirmed. The database fill mode is not transferred.
 
-Each transfer contains a unique ID, timestamp, source and destination entities, operation, EAN, scan quantity, status, and a product snapshot containing the final name, original name, brand, package quantity, image URL, and category.
+Each transfer contains a unique ID, timestamp, source and destination entities, source operation, destination operation, EAN, scan quantity, status, and a product snapshot containing the final name, original name, brand, package quantity, image URL, and category.
 
 ## Receiving workflow
 
@@ -80,7 +80,7 @@ If the receiver already knows the EAN, its own final name and category take prec
 
 A complete transferred product does not open a second review dialog on the receiving card.
 
-For `shopping_add`, the target item is added or its quantity is increased. For `shopping_remove`, the exact resolved product name is used to reduce the quantity or remove the final item. A removal that does not find a matching target item is considered handled and is not retried indefinitely.
+A normal transferred add scan adds the target item or increases its quantity. A transferred removal scan behaves as an inventory withdrawal: the exact resolved product is first decreased or removed on the sending card. Only after that succeeds is the actually removed quantity released as `shopping_add` for the target list. If the sender has fewer items than a collected scan quantity requests, only the quantity that was actually removed is transferred. If the item does not exist on the source list, no target transfer is performed.
 
 ## Duplicate protection and confirmation
 
@@ -88,7 +88,8 @@ The transfer queue uses several safeguards:
 
 - Every operation has a unique `transferId`.
 - The sender reuses that ID when a locally queued scan is retried.
-- The receiver claims an entry with a unique token and reads it back before changing the target list.
+- A removal transfer is created as `source_pending`; the receiver ignores it until the source list was changed successfully.
+- The receiver claims a released `pending` entry with a unique token and reads it back before changing the target list.
 - Processed IDs are retained locally as an additional safeguard.
 - After changing the target list, the receiver writes `completed` and verifies it.
 - Only then is the transfer item deleted and its absence checked.

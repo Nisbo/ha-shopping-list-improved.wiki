@@ -17,7 +17,7 @@ Repeated scans are combined only when both their EAN and scan mode match. The sa
 
 The queue is stored in the browser's local storage. It is separate for each card identity and is not synchronized between devices. Product records in the optional [Home Assistant EAN product database](EAN-Product-Database) are stored centrally in a dedicated To-do list that you create yourself and reserve for EAN records. These records are synchronized between devices.
 
-When scan transfer is enabled, unknown products are still resolved and confirmed on the sending card. The completed add or removal action is then written to the separate [ISL transfer list](EAN-Transfer). A retry of the same locally queued scan reuses its transfer ID so the sender can recognize an already-created transfer record. Database-fill entries are never transferred.
+When scan transfer is enabled, unknown products are still resolved and confirmed on the sending card. Normal add scans are written to the separate [ISL transfer list](EAN-Transfer). A removal scan first changes the local source list; the transfer is released only afterward and adds the actually removed quantity to the target list. A retry of the same locally queued scan reuses its transfer ID and remembers an already-applied source removal so it is not deducted twice. Database-fill entries are never transferred.
 
 When script output is enabled, every accepted scan emits `scan_received` immediately. A scan waiting behind an open product dialog emits its lookup and result statuses only when that queue entry is processed. See [EAN script output](EAN-Script-Output#status-timing-while-the-queue-is-open).
 
