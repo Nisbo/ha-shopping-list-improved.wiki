@@ -6,6 +6,7 @@
 - [Categories](Categories)
 - [Chips](Chips)
 - [To-do mode](To-do-Mode)
+- [Inventory mode](Inventory-Mode)
 
 ### EAN Scanner
 

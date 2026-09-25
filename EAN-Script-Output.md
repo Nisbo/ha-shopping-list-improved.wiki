@@ -1,6 +1,6 @@
 # EAN Script Output
 
-> Requires **3.2.0-BETA-4.1 or newer**. Database-fill and removal statuses require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-6.8**.
+> Requires **3.2.0-BETA-4.1 or newer**. Database-fill and removal statuses require **3.2.0-BETA-4.4**. Inventory Undo statuses require **3.2.0-BETA-7.16**. This page reflects **3.2.0-BETA-7.16**.
 
 The card can call one Home Assistant script during the EAN workflow. The script receives a status and product information and can provide notifications, speech, sounds, logging, inventory updates, or any other Home Assistant action.
 
@@ -53,6 +53,10 @@ One physical scan can generate several statuses.
 | `product_discarded` | The scan was discarded. |
 | `transfer_sent` | The resolved scan was saved successfully in the ISL transfer list. |
 | `transfer_completed` | A receiving card applied the transferred action to its shopping list. |
+| `inventory_undo_completed` | The sending inventory card restored the previous local stock. |
+| `transfer_undo_cancelled` | Undo removed the original transfer before a receiver processed it. |
+| `transfer_undo_sent` | Undo sent a compensation removal because the original transfer may already have been processed. |
+| `transfer_undo_completed` | A receiving card applied the compensation removal to its target list. |
 | `error` | An EAN database, transfer, or shopping-list operation failed. |
 
 Typical new-product flow:
@@ -114,6 +118,26 @@ transfer_sent        # sending card
 transfer_completed   # receiving card, when script output is configured there
 ```
 
+Inventory removal followed by Undo while the original transfer is still waiting:
+
+```text
+product_quantity_decreased
+transfer_sent
+transfer_undo_cancelled
+inventory_undo_completed
+```
+
+Inventory removal followed by Undo after target processing:
+
+```text
+product_quantity_decreased
+transfer_sent
+transfer_completed
+transfer_undo_sent       # inventory card
+inventory_undo_completed # inventory card
+transfer_undo_completed  # target card when visible
+```
+
 For speech output, the most useful statuses are usually:
 
 ```text
@@ -160,8 +184,13 @@ The card always sends the same variable names. Values that are not available at 
 | `list_entity` | Shopping-list entity used by the card. |
 | `scanner_address` | Bluetooth address received with the scan. |
 | `scanner_source` | Scanner source such as `ble_direct` or `sensor_state`. |
-| `scan_mode` | Mode assigned when the scan entered the queue: `shopping`, `database`, or `shopping_remove`. |
+| `scan_mode` | Mode assigned when the scan entered the queue, including shopping, database, removal, and inventory modes. |
 | `card_id` | Internal identity based on card mode and list entity. |
+| `stock_before` | Stock before an Undo operation, otherwise empty. |
+| `stock_after` | Stock after an Undo operation, otherwise empty. |
+| `original_action` | Original booking or transfer action associated with an Undo. |
+| `transfer_result` | Undo transfer result such as `none`, `cancelled`, `unchanged`, `reversal_sent`, or `reversal_completed`. |
+| `action` | Additional error context; `inventory_undo` identifies an Undo error. |
 | `error` | Error text for the `error` status. |
 
 `scan_received` is intentionally emitted before product lookup. It normally contains the EAN and scanner information but no product name. Use `product_found` or a final status when the product name is required.
@@ -361,6 +390,8 @@ The selected script is not limited to feedback. It can use the same variables to
 Use `product_added` when an action should run only after the shopping-list operation succeeded. Use `product_found` when the product should be processed before the user confirms it.
 
 Use `database_product_saved` for actions that should run only after database maintenance succeeds. Use `product_quantity_decreased` and `product_removed` for inventory or removal feedback. `product_not_in_list` is useful for a warning when the scanned product cannot be removed from the current shopping list.
+
+Use `inventory_undo_completed` for confirmation that local stock was restored. `transfer_undo_cancelled`, `transfer_undo_sent`, and `transfer_undo_completed` distinguish the three transfer stages of an Undo operation. A script may ignore all of them when no Undo notification is required.
 
 ## Where to find the output
 

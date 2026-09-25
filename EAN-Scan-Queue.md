@@ -1,6 +1,6 @@
 # EAN Scan Queue
 
-> Requires **3.2.0-BETA-2.1 or newer**. Multiple scan modes require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-6.8**.
+> Requires **3.2.0-BETA-2.1 or newer**. Multiple scan modes require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-7.16**.
 
 The queue allows several products to be scanned without waiting for each product dialog to finish.
 
@@ -11,7 +11,7 @@ The queue allows several products to be scanned without waiting for each product
 - Known products can be processed automatically.
 - Products requiring a category or name open the review dialog one after another.
 - The current dialog shows how many active scans remain behind it.
-- Every queue entry remembers the mode in which it was scanned: normal shopping, database fill, or removal.
+- Every queue entry remembers the mode in which it was scanned: normal shopping, database fill, removal, inventory stock-in, inventory stock-out, or inventory registration.
 
 Repeated scans are combined only when both their EAN and scan mode match. The same EAN scanned once for normal shopping and once in database fill mode therefore remains two separate operations. Database-fill entries are processed before other active entries so the newly stored data can be used by later shopping scans.
 
@@ -71,6 +71,8 @@ The status also shows separate counts for:
 - Shopping list
 - EAN database
 - Removals
+
+Inventory mode also provides a **Scan queue** shortcut in its toolbar. It opens a scrollable list showing each queued EAN, combined quantity, scan mode, and creation time. The same dialog provides Process and Clear actions and explicitly reports when the queue is empty.
 
 Use **Discard** in the product review dialog when only one entry should be removed. Use **Clear** only when the complete local queue should be deleted.
 

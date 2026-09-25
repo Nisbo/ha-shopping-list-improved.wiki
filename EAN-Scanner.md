@@ -1,6 +1,6 @@
 # EAN Scanner
 
-> Available since **3.2.0-BETA-1.0**. This page reflects **3.2.0-BETA-6.8**.
+> Available since **3.2.0-BETA-1.0**. This page reflects **3.2.0-BETA-7.16**.
 
 The card can look up products from EANs entered manually, scanned with the built-in phone camera over HTTPS, or received through Home Assistant from the optional Bluetooth scanner listed below. Found products can then be added to the visible shopping list.
 
@@ -128,7 +128,7 @@ This switch is stored in the browser for the combination of card mode and list e
 
 A scan is processed only when all of these conditions are met:
 
-1. The card is in Shopping mode.
+1. The card is in Shopping or Inventory mode.
 2. Scan processing is enabled locally for this card.
 3. The card is connected and visible in the active dashboard view.
 4. `ean_scanner_mac` is configured.
@@ -140,6 +140,8 @@ The same scanner address can be configured on cards for different lists and dash
 Do not keep two enabled cards with the same scanner address visible at the same time. Both could process the same scan. Avoid opening the same enabled card in two simultaneously visible tabs or windows.
 
 Different visible cards can use different scanners when each card has its own scanner address and list entity.
+
+Inventory mode adds Stock in, Stock out, and Register workflows to the same scanner transport. See [Inventory Mode](Inventory-Mode#booking-modes). Scanner control QR codes can switch these modes without touching the dashboard.
 
 ## Ways to use EAN lookup
 

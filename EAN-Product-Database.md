@@ -1,6 +1,6 @@
 # EAN Product Database
 
-> Requires **3.2.0-BETA-2.1 or newer**. Database management requires **3.2.0-BETA-4.3**; fill mode requires **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-6.8**.
+> Requires **3.2.0-BETA-2.1 or newer**. Database management requires **3.2.0-BETA-4.3**; fill mode requires **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-7.16**.
 
 The card can use a dedicated Home Assistant To-do list as a central product database. Learned products and category assignments are then available to every browser and device using that database.
 
@@ -69,6 +69,8 @@ If the displayed product name is edited, that exact name is saved as the final s
 
 Different EANs may deliberately use the same final product name. For example, several brands or package sizes can all be stored as `Milk`. Scanning any of those EANs then adds or increments the same shopping-list item.
 
+Stock belongs to that final item name, not to an individual EAN record. If a barcode badge shows `2`, both EAN records point to the same list item and share its quantity. Correcting the stock for `Milk` therefore changes the combined stock used by both EANs.
+
 The database has priority over the local EAN file and Open Food Facts. A known database record therefore avoids another online product request.
 
 ## Invalid entries
@@ -118,6 +120,8 @@ EAN, original Open Food Facts name, brand, and package quantity are displayed as
 
 **Correct stock** changes only the item quantity in the current shopping list and does not create an ISL transfer. **Send to target list** creates a transfer for the entered quantity without deducting it locally. A valid send configuration under **Sync / Transfer** is required for manual sending.
 
+The stock-correction result is displayed immediately below the stock row, so it remains visible without scrolling to the bottom of the product editor.
+
 Existing database records created by older card versions remain valid. Missing `minimumStock` and `automaticTransferDisabled` fields use the current card defaults.
 
 The EAN itself cannot be changed. Delete the record and scan the correct EAN when the stored code is wrong.
@@ -139,6 +143,8 @@ Enable **Show EAN icon for assigned items** to display a barcode indicator besid
 
 The EAN row provides an edit action, a refresh action, and a link to the corresponding Open Food Facts product page. Refreshing updates original name, brand, package quantity, and image while preserving the saved final name, category, and transfer settings. The edit action opens the full product editor.
 
+The normal item editor also displays a barcode action when its exact item name has one or more database matches. Selecting it closes the normal editor first and opens this information view. This prevents a stock change in the EAN editor from leaving another open dialog with a stale quantity.
+
 Both options are disabled by default.
 
 ## Products received through ISL transfer
@@ -154,6 +160,8 @@ Each product can override the card-wide removal behavior configured under **Sync
 - Enable **No automatic transfer for this product** to suppress automatic transfer regardless of the card standard or minimum stock.
 
 These fields affect automatic removal transfers only. Stock correction remains local, and manual sending always uses the amount entered in the product editor.
+
+The normal Inventory-mode item editor provides a separate stock field. When a downward correction crosses an applicable minimum-stock threshold, the card asks whether one item should be sent to the target shopping list. The correction itself remains local when that question is declined. See [Inventory Mode](Inventory-Mode#editing-stock).
 
 ## Database fill mode
 

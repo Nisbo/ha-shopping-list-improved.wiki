@@ -1,6 +1,6 @@
 # EAN Troubleshooting
 
-> This page describes the EAN implementation in **3.2.0-BETA-6.8**.
+> This page describes the EAN and inventory implementation in **3.2.0-BETA-7.16**.
 
 ## A real scanner works but a manually fired test event does not
 
@@ -149,3 +149,29 @@ If a matching target item is completed, receiving an addition reactivates it. If
 Entries with `source_pending`, `failed`, `processing`, or `completed` in their JSON description are deliberately not executed as new pending work. `source_pending` means the removal transfer has not yet confirmed the local source-list change. Check the target shopping list before changing or deleting an ambiguous record. A completed record that remains in the queue means the target action succeeded but deletion could not be confirmed.
 
 The transfer list is persistent, but its processing is still performed by a visible frontend card. It does not replace a backend integration.
+
+## A transferred item exists in Home Assistant but is not visible
+
+The item may use a category that is not configured on the receiving card while dynamic categories are disabled. The card intentionally keeps such items out of the visible category list and displays an information notice above the list.
+
+Select **Details** in that notice to inspect the hidden items. Enable dynamic categories or edit an affected item and assign a category configured on the receiving card.
+
+The transfer has still succeeded. Do not send it again merely because the item is hidden.
+
+## Undo asks how to handle the target list
+
+This appears when the original transfer is already processing or no longer exists in the transfer To-do list. The card cannot prove whether the target list has already changed.
+
+- **Correct stock + target list** restores local stock and queues a compensation removal for the target.
+- **Correct stock only** restores local stock and leaves the target unchanged.
+- **Do not undo** changes neither list.
+
+The target card must have receiving enabled and become visible before a compensation transfer can be processed. If target correction fails, the local stock restoration remains in place and the card reports the partial result.
+
+## The Undo action disappeared
+
+Undo is deliberately temporary and local to the current card instance. It disappears after 30 seconds, another inventory booking, a booking-mode change, or a card reload. Registration and deliberate stock corrections are not offered as last-booking Undo actions.
+
+## A barcode badge shows more than one EAN
+
+Several EAN database records use the same final product name. They intentionally share one shopping-list or inventory item and therefore one combined quantity. Changing that item's stock affects every EAN assignment with the same final name.
