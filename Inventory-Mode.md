@@ -1,6 +1,6 @@
 # Inventory Mode
 
-> Requires **3.2.0-BETA-7.0 or newer**. This page reflects **3.2.0-BETA-7.16**.
+> Requires **3.2.0-BETA-7.0 or newer**. This page reflects **3.2.0-BETA-7.29**.
 
 Inventory mode uses a Home Assistant To-do entity as a simple stock list. It keeps products at quantity zero, provides dedicated stock-in and stock-out controls, and can connect removals to another shopping list through the [ISL transfer list](EAN-Transfer).
 
@@ -16,6 +16,7 @@ entity: todo.inventory
 mode: inventory
 inventory_default_action: none
 inventory_highlight_zero: true
+inventory_group_variants: true
 ```
 
 Inventory-specific options are under **Card editor → Items**:
@@ -24,6 +25,7 @@ Inventory-specific options are under **Card editor → Items**:
 | --- | --- | --- |
 | `inventory_default_action` | `none` | Booking mode selected whenever the card loads: `none`, `add`, `remove`, or `register`. |
 | `inventory_highlight_zero` | `true` | Marks zero-stock items with red quantity text and a narrow red border. |
+| `inventory_group_variants` | `true` | Visually groups separately stored EAN and manual variants with the same name and category. The toolbar switch temporarily changes this view. |
 
 The settings affect Inventory mode only. Shopping and general To-do cards ignore them.
 
@@ -78,27 +80,64 @@ The inventory toolbar provides:
 - **EAN-DB** — opens the configured EAN database manager.
 - **Scan queue** — displays queued scans, quantities, modes, and timestamps and provides Process and Clear actions.
 
-The minimum-stock filter uses product-specific values from the EAN database when present and otherwise the configured card default.
+The minimum-stock filter checks each variant. EAN variants use their product minimum from the EAN database; manual variants use the minimum stored with their inventory item. An empty minimum falls back to the configured card threshold. A grouped row matches the filter when at least one of its variants reaches or falls below its minimum.
+
+The grouping switch changes the display only. It does not merge or delete the underlying inventory entries.
 
 ## Editing stock
 
-Open the normal item editor to change the item name, category, and stock in one place. The stock field has dedicated minus and plus buttons and also accepts a whole number from zero upward.
+Open an item to change its name, category, and stock. A single variant provides a stock field with minus and plus buttons and direct numeric entry.
 
-An item with an exact EAN database name match shows a barcode button in the editor. The number beside it is the count of matching EAN records. Selecting it closes the item editor first and then opens the EAN information view, preventing two editors from showing different stock values.
+A grouped item instead shows **Total stock** and **Manage variant stock**. Open the variant dialog to see the original product name, brand, package quantity, and full EAN for each variant, plus a **Without EAN** entry. Each variant has its own stock controls. The minus and plus buttons are ordinary bookings and use the configured transfer rules.
 
-The same separated quantity control is available in Shopping mode, where the minimum quantity is one. Use Delete to remove a shopping-list item completely.
+The editor title distinguishes **Edit EAN item**, **Edit item**, **[GROUPED]**, and **[GROUP MEMBER]**. A grouped row uses **Edit item [GROUPED]**, including groups containing both EAN and manual variants.
 
-The EAN database product editor also provides **Stock in this list → Correct stock**. Its result message appears directly below the stock row. This correction changes local stock without automatically creating a normal 1:1 transfer.
+For an EAN variant, **Minimum stock (optional)** shows its effective value beside **Edit EAN product**. The value comes from the shared EAN database, or from the card default when no product value is set. Open the EAN product editor to change it. For a manual variant, edit the minimum directly in the normal editor or variant dialog. Empty means the card default, or no minimum when the card threshold is empty.
 
-When a correction in the normal inventory item editor crosses a configured minimum-stock threshold, the card asks whether one item should be sent to the configured target list. Declining keeps the correction local.
+The barcode button opens the EAN information view. It closes the current editor first, preventing stale stock fields. **Back** from the EAN product editor returns to the view that opened it: the item editor, variant dialog, or EAN overview. When opened from the database manager, Back returns to the database list.
 
-## Multiple EANs with one product name
+Direct stock corrections reconcile a count rather than book an ordinary removal. When a downward correction in the normal inventory editor crosses an applicable minimum threshold, the card can ask whether one item should be sent to the target list. Declining keeps the corrected stock local.
 
-Several EAN records may deliberately use the same final product name. The card then shows one inventory item and one combined stock value for that name.
+The EAN product editor also provides **Stock in this list → Correct stock**. It corrects only that EAN variant in Inventory mode, without an automatic ISL transfer. The result appears immediately below the stock row. In Shopping mode, the correction applies to the shared list item matched by the saved name.
 
-For example, if two milk EANs are both saved as `Milk`, the badge may show a barcode with `2`. Scanning either EAN changes the same `Milk` stock. A manual stock correction therefore applies to both EAN assignments together; there are not two separate hidden stock values.
+The separated quantity control is also available in Shopping mode, where the minimum quantity is one. Use Delete to remove a shopping-list item completely.
 
-Use the barcode information view to inspect each assigned EAN and its original name, brand, package quantity, category, image, and Open Food Facts link.
+## Separate variants and grouped display
+
+> Available from **3.2.0-BETA-7.17**. Requires an inventory To-do entity supporting item descriptions.
+
+Several EANs can deliberately use the same saved name, such as `Milk`. In Inventory mode they have separate stock entries. A manual **Without EAN** entry can exist alongside them.
+
+For example:
+
+| Variant | Stock |
+| --- | --- |
+| Aldi milk EAN | 1 |
+| Lidl milk EAN | 2 |
+| Without EAN | 3 |
+| Grouped display: Milk | 6 |
+
+The group is a visual summary of entries sharing both name and category. Scanning a known EAN changes its own stock, not the other variants. Plus/minus on a grouped row asks which variant to book; **Without EAN** is always offered. In ungrouped view, the controls book the selected variant directly.
+
+Hiding one variant does not hide its siblings. The hidden-item toggle controls whether hidden variants are included in the displayed view.
+
+A group category change asks for confirmation before changing the related inventory variants and EAN records. Deleting a group also asks before deleting its separate entries. Keep the same category for variants intended to form one group; differing categories produce separate groups. The EAN editor warns about conflicting product categories and confirms changes affecting other EANs with the same saved name. A shared EAN database can also affect other cards.
+
+Stock is stored in each inventory item's name. Its description stores the EAN identity and, for manual variants, an optional minimum:
+
+```json
+{"schema":1,"type":"isl_inventory_variant","ean":"4062139025398"}
+```
+
+```json
+{"schema":1,"type":"isl_inventory_variant","ean":null,"minimumStock":2}
+```
+
+The EAN database stores product metadata and EAN minimums, not stock. Reusing it across shopping and inventory cards does not share their stock.
+
+Existing inventory items without valid variant metadata are treated as manual **Without EAN** entries; the card does not guess which EAN their previous stock belonged to. Do not replace the inventory metadata with free-form descriptions.
+
+Shopping mode still combines items by their saved name. A barcode badge showing `2` there indicates two associated product records, not separate tracked stocks. An inventory grouped total and its stock variants are a different concept.
 
 ## Minimum stock and shopping-list transfer
 
@@ -109,7 +148,7 @@ Available policies include:
 - Transfer every actual removal 1:1.
 - Transfer when the remaining stock reaches or falls below a minimum.
 - Disable automatic transfer globally or for one product.
-- Ask or transfer 1:1 for items without an EAN assignment.
+- Use 1:1, minimum stock, confirmation, or no automatic transfer for manual variants without EAN.
 
 The source stock is changed locally. The target addition waits in the dedicated transfer To-do list until the receiving card becomes visible.
 
@@ -150,10 +189,13 @@ transfer_undo_completed
 
 See [EAN script output](EAN-Script-Output) for the complete status and variable reference.
 
+The separate [List change script](List-Script-Output), configured under **Sync / Transfer**, reports successful adds, deletions, quantity changes, and renames. Both scripts can run in parallel. In grouped inventory view, list events refer to the actual variant entries rather than the visual total.
+
 ## Important limitations
 
 - Inventory state is stored in a Home Assistant To-do list, not in a dedicated inventory backend.
-- Product matching uses the exact final product name. Renaming only the list item can break its EAN association.
+- Keep product names and categories consistent when sharing the EAN database. Existing manual entries are not automatically reassigned to an EAN.
+- Separate variant tracking requires To-do item descriptions. It is not available with the original Home Assistant Shopping List.
 - The frontend card must be visible to receive scanner input and process incoming transfers.
 - Different products waiting in the transfer list are processed sequentially and may visibly update one after another.
 - Inventory history is limited to the temporary last-booking undo. A persistent audit history requires the planned backend integration.

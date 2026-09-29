@@ -1,6 +1,6 @@
 # EAN Scanner
 
-> Available since **3.2.0-BETA-1.0**. This page reflects **3.2.0-BETA-7.16**.
+> Available since **3.2.0-BETA-1.0**. This page reflects **3.2.0-BETA-7.29**.
 
 The card can look up products from EANs entered manually, scanned with the built-in phone camera over HTTPS, or received through Home Assistant from the optional Bluetooth scanner listed below. Found products can then be added to the visible shopping list.
 

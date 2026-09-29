@@ -1,8 +1,10 @@
 # EAN Script Output
 
-> Requires **3.2.0-BETA-4.1 or newer**. Database-fill and removal statuses require **3.2.0-BETA-4.4**. Inventory Undo statuses require **3.2.0-BETA-7.16**. This page reflects **3.2.0-BETA-7.16**.
+> Requires **3.2.0-BETA-4.1 or newer**. Database-fill and removal statuses require **3.2.0-BETA-4.4**. Inventory Undo statuses require **3.2.0-BETA-7.16**. This page reflects **3.2.0-BETA-7.29**.
 
-The card can call one Home Assistant script during the EAN workflow. The script receives a status and product information and can provide notifications, speech, sounds, logging, inventory updates, or any other Home Assistant action.
+The card can call one Home Assistant script during the EAN workflow. The script receives status and product information for notifications, speech, sounds, logging, or other Home Assistant actions.
+
+A separate [List change script](List-Script-Output) under **Sync / Transfer** reports ordinary list additions, removals, quantity changes, and renames. Both outputs can run in parallel; the EAN script remains available in shopping and inventory workflows.
 
 Everything on this page is optional:
 

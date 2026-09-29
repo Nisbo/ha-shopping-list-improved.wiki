@@ -1,6 +1,6 @@
 # EAN Scan Queue
 
-> Requires **3.2.0-BETA-2.1 or newer**. Multiple scan modes require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-7.16**.
+> Requires **3.2.0-BETA-2.1 or newer**. Multiple scan modes require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-7.29**.
 
 The queue allows several products to be scanned without waiting for each product dialog to finish.
 

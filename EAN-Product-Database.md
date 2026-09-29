@@ -1,6 +1,6 @@
 # EAN Product Database
 
-> Requires **3.2.0-BETA-2.1 or newer**. Database management requires **3.2.0-BETA-4.3**; fill mode requires **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-7.16**.
+> Requires **3.2.0-BETA-2.1 or newer**. Database management requires **3.2.0-BETA-4.3**; fill mode requires **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-7.29**.
 
 The card can use a dedicated Home Assistant To-do list as a central product database. Learned products and category assignments are then available to every browser and device using that database.
 
@@ -69,7 +69,9 @@ If the displayed product name is edited, that exact name is saved as the final s
 
 Different EANs may deliberately use the same final product name. For example, several brands or package sizes can all be stored as `Milk`. Scanning any of those EANs then adds or increments the same shopping-list item.
 
-Stock belongs to that final item name, not to an individual EAN record. If a barcode badge shows `2`, both EAN records point to the same list item and share its quantity. Correcting the stock for `Milk` therefore changes the combined stock used by both EANs.
+In **Shopping mode**, stock belongs to the shared list name. A barcode badge showing `2` means two EAN records are associated with that name; correcting its quantity changes the shared shopping-list quantity.
+
+In **Inventory mode**, EAN and manual variants are tracked separately when the inventory entity supports descriptions. They can still appear as one grouped total. Correcting stock in an EAN product editor changes that EAN variant only. See [Separate variants and grouped display](Inventory-Mode#separate-variants-and-grouped-display). The EAN database itself never stores stock.
 
 The database has priority over the local EAN file and Open Food Facts. A known database record therefore avoids another online product request.
 
@@ -120,7 +122,11 @@ EAN, original Open Food Facts name, brand, and package quantity are displayed as
 
 **Correct stock** changes only the item quantity in the current shopping list and does not create an ISL transfer. **Send to target list** creates a transfer for the entered quantity without deducting it locally. A valid send configuration under **Sync / Transfer** is required for manual sending.
 
-The stock-correction result is displayed immediately below the stock row, so it remains visible without scrolling to the bottom of the product editor.
+The stock-correction result is displayed immediately below the stock row, so it remains visible without scrolling to the bottom of the product editor. When entered from an item editor, stock-variant dialog, or EAN overview, **Back** returns to that originating view rather than always opening the database list.
+
+In Inventory mode, stock correction applies to the selected EAN variant. Minimums for EAN products remain in this shared database; minimums for **Without EAN** variants are edited on their inventory items. Changing an EAN product category can affect sibling EANs sharing its name, so the card asks for confirmation when required to keep the group consistent.
+
+The **Sync / Transfer** controls are hidden when no usable transfer list and target are configured. With valid lists but automatic removal transfer disabled, the section explains that only manual sending is available. Automatic settings appear when removal sending is active. Previously saved settings are retained.
 
 Existing database records created by older card versions remain valid. Missing `minimumStock` and `automaticTransferDisabled` fields use the current card defaults.
 
@@ -141,7 +147,7 @@ Enable **Show EAN icon for assigned items** to display a barcode indicator besid
 - Package quantity
 - Category
 
-The EAN row provides an edit action, a refresh action, and a link to the corresponding Open Food Facts product page. Refreshing updates original name, brand, package quantity, and image while preserving the saved final name, category, and transfer settings. The edit action opens the full product editor.
+The upper-right area of each product entry provides an edit action, a refresh action, and a link to the corresponding Open Food Facts product page. A product image appears below the actions when available. Refreshing updates original name, brand, package quantity, and image while preserving the saved final name, category, and transfer settings. The edit action opens the full product editor.
 
 The normal item editor also displays a barcode action when its exact item name has one or more database matches. Selecting it closes the normal editor first and opens this information view. This prevents a stock change in the EAN editor from leaving another open dialog with a stale quantity.
 

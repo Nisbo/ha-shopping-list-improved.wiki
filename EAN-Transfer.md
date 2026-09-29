@@ -1,6 +1,6 @@
 # ISL Transfer List
 
-> Requires **3.2.0-BETA-6.1 or newer**. This page reflects **3.2.0-BETA-7.16**.
+> Requires **3.2.0-BETA-6.1 or newer**. This page reflects **3.2.0-BETA-7.29**.
 
 The ISL transfer list lets one Improved Shopping List card send resolved shopping actions to another shopping-list card. A dedicated Home Assistant To-do list acts as a persistent queue, so the sending and receiving cards do not have to be visible at the same time.
 
@@ -43,7 +43,7 @@ ean_transfer_non_ean: off
 | `ean_transfer_actions` | `both` | `add`, `remove`, or `both`. Controls which scan actions are sent. |
 | `ean_transfer_remove_behavior` | `one_to_one` | `one_to_one`, `minimum`, or `off`. Defines the card default for automatic removal transfers. |
 | `ean_transfer_default_minimum_stock` | Empty | Optional card-wide threshold used when removal behavior is `minimum` and a product has no own threshold. |
-| `ean_transfer_non_ean` | `off` | `one_to_one`, `ask`, or `off`. Controls minus-button transfers for items without an EAN database assignment. |
+| `ean_transfer_non_ean` | `off` | `one_to_one`, `minimum`, `ask`, or `off`. Controls removal transfers for manual inventory variants without EAN. |
 
 Home Assistant may not visually select a missing value in every select field. The labels include the effective defaults. Saving the editor writes the selected values to the card configuration.
 
@@ -101,15 +101,17 @@ The normal minus button can also create removal transfers:
 
 - With one exact product-name match in the EAN database, that EAN record is used.
 - With several matching EAN records, the card asks which product should be used.
-- Without a matching EAN record, `ean_transfer_non_ean` decides whether to transfer 1:1, ask every time, or keep the removal local.
+- Without a matching EAN record, `ean_transfer_non_ean` controls the manual-variant policy: 1:1, minimum stock, ask, or no transfer.
 
-Items without EAN support 1:1 transfer only because no product-specific minimum-stock setting exists for them.
+In **Inventory mode**, a manual **Without EAN** variant can now have its own minimum stock, stored with its inventory item. With `ean_transfer_non_ean: minimum`, a removal is transferred when that variant reaches or falls below its minimum. An empty variant minimum uses `ean_transfer_default_minimum_stock`; without either threshold, this policy sends nothing.
+
+EAN variant removals use the selected EAN product and its own minimum. A grouped display does not merge these thresholds or stocks. Plus/minus on a group asks which variant to use; the variant dialog books that variant directly. A regular Shopping-mode target still combines transferred variants sharing a saved name, so the visible target name may not distinguish the brand or EAN being replenished.
 
 ## Product controls in the EAN database
 
 Open **Admin Options → EAN database** and edit a product to access transfer-related controls:
 
-- **Stock in this list** shows the current quantity for the product's exact saved name.
+- **Stock in this list** shows the selected EAN variant in Inventory mode, or the shared quantity matched by the saved name in Shopping mode.
 - **Correct stock** changes the local quantity without creating a transfer.
 - **Minimum stock** overrides the card standard for this product.
 - **No automatic transfer for this product** disables automatic removal transfer.
@@ -184,6 +186,12 @@ The destination card needs `receive` or `send_receive` mode and must become visi
 The receiving card must be visible to process its queue. A transfer remains stored until a matching receiver becomes active.
 
 The claim check substantially reduces duplicate processing when the same receiver is open more than once. For predictable behavior, keep only one visible receiving card for a particular target list. The source scanner's local enable switch and scanner MAC still control which card initially accepts a physical scan.
+
+## Script output
+
+The optional [List change script](List-Script-Output) is also configured under **Sync / Transfer**, independently of the transfer mode. It reports actual successful changes to this card's own list, including changes applied by an incoming transfer. Writing or deleting transfer-queue records is not a list-change event.
+
+The existing [EAN script](EAN-Script-Output) continues to report scan and transfer workflow statuses. Both outputs can be enabled together.
 
 ## Troubleshooting
 
