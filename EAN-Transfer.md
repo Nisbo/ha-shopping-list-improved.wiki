@@ -1,6 +1,6 @@
 # ISL Transfer List
 
-> Requires **3.2.0-BETA-6.1 or newer**. This page reflects **3.2.0-BETA-7.29**.
+> Requires **3.2.0-BETA-6.1 or newer**. This page reflects **3.2.0-BETA-8.3**.
 
 The ISL transfer list lets one Improved Shopping List card send resolved shopping actions to another shopping-list card. A dedicated Home Assistant To-do list acts as a persistent queue, so the sending and receiving cards do not have to be visible at the same time.
 
@@ -33,6 +33,7 @@ ean_transfer_actions: both
 ean_transfer_remove_behavior: one_to_one
 ean_transfer_default_minimum_stock:
 ean_transfer_non_ean: off
+ean_transfer_grouped_as_name: false
 ```
 
 | Option | Default | Description |
@@ -44,6 +45,7 @@ ean_transfer_non_ean: off
 | `ean_transfer_remove_behavior` | `one_to_one` | `one_to_one`, `minimum`, or `off`. Defines the card default for automatic removal transfers. |
 | `ean_transfer_default_minimum_stock` | Empty | Optional card-wide threshold used when removal behavior is `minimum` and a product has no own threshold. |
 | `ean_transfer_non_ean` | `off` | `one_to_one`, `minimum`, `ask`, or `off`. Controls removal transfers for manual inventory variants without EAN. |
+| `ean_transfer_grouped_as_name` | `false` | Sends grouped inventory removals with the shared name and category instead of one variant's EAN and product data. |
 
 Home Assistant may not visually select a missing value in every select field. The labels include the effective defaults. Saving the editor writes the selected values to the card configuration.
 
@@ -105,7 +107,15 @@ The normal minus button can also create removal transfers:
 
 In **Inventory mode**, a manual **Without EAN** variant can now have its own minimum stock, stored with its inventory item. With `ean_transfer_non_ean: minimum`, a removal is transferred when that variant reaches or falls below its minimum. An empty variant minimum uses `ean_transfer_default_minimum_stock`; without either threshold, this policy sends nothing.
 
-EAN variant removals use the selected EAN product and its own minimum. A grouped display does not merge these thresholds or stocks. Plus/minus on a group asks which variant to use; the variant dialog books that variant directly. A regular Shopping-mode target still combines transferred variants sharing a saved name, so the visible target name may not distinguish the brand or EAN being replenished.
+EAN variant removals use the selected EAN product and its own minimum unless the group has a shared group minimum. Plus/minus on a group still asks which variant to book, and the selected variant's stock changes independently.
+
+### Grouped inventory items
+
+Inventory variants with the same saved name and category can use a shared group minimum. This threshold is compared with their combined remaining stock. When it triggers, the outgoing transfer uses the shared saved name and category and omits EAN, original product name, brand, package quantity, and image. This avoids presenting one arbitrary variant as the product that must be replenished.
+
+Enable **Always transfer grouped items by name** (`ean_transfer_grouped_as_name: true`) to use this neutral group identity for all grouped removal transfers, including 1:1 transfers. When disabled, transfers that are not caused by a shared group minimum retain the selected variant's EAN and product snapshot.
+
+A regular Shopping-mode target combines received additions by the saved name. It does not recreate the source inventory's separate variant stocks.
 
 ## Product controls in the EAN database
 

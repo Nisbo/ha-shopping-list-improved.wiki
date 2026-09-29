@@ -1,6 +1,6 @@
 # Inventory Mode
 
-> Requires **3.2.0-BETA-7.0 or newer**. This page reflects **3.2.0-BETA-7.29**.
+> Requires **3.2.0-BETA-7.0 or newer**. This page reflects **3.2.0-BETA-8.3**.
 
 Inventory mode uses a Home Assistant To-do entity as a simple stock list. It keeps products at quantity zero, provides dedicated stock-in and stock-out controls, and can connect removals to another shopping list through the [ISL transfer list](EAN-Transfer).
 
@@ -15,8 +15,11 @@ type: custom:ha-shopping-list-improved
 entity: todo.inventory
 mode: inventory
 inventory_default_action: none
-inventory_highlight_zero: true
 inventory_group_variants: true
+inventory_mark_above_minimum: none
+inventory_mark_at_minimum: none
+inventory_mark_below_minimum: orange
+inventory_mark_zero: red
 ```
 
 Inventory-specific options are under **Card editor → Items**:
@@ -24,10 +27,15 @@ Inventory-specific options are under **Card editor → Items**:
 | Option | Default | Description |
 | --- | --- | --- |
 | `inventory_default_action` | `none` | Booking mode selected whenever the card loads: `none`, `add`, `remove`, or `register`. |
-| `inventory_highlight_zero` | `true` | Marks zero-stock items with red quantity text and a narrow red border. |
 | `inventory_group_variants` | `true` | Visually groups separately stored EAN and manual variants with the same name and category. The toolbar switch temporarily changes this view. |
+| `inventory_mark_above_minimum` | `none` | Mark stock above its minimum with `green` or use `none`. |
+| `inventory_mark_at_minimum` | `none` | Mark stock equal to its minimum with `orange`, `red`, `green`, or `none`. |
+| `inventory_mark_below_minimum` | `orange` | Mark stock below its minimum with `orange`, `red`, or `none`. |
+| `inventory_mark_zero` | `red` | Mark zero stock with `red` or use `none`. Zero-stock marking takes priority over minimum-stock marking. |
 
 The settings affect Inventory mode only. Shopping and general To-do cards ignore them.
+
+`inventory_highlight_zero` remains accepted for older configurations. New configurations should use `inventory_mark_zero`.
 
 ## Booking modes
 
@@ -76,11 +84,14 @@ The inventory toolbar provides:
 - **Stock 0** — items with no stock.
 - **Stock 0–1** — items with zero or one unit.
 - **≤ minimum stock** — items at or below their applicable product or card minimum.
+- **< minimum stock** — items strictly below their applicable minimum.
 - **Show hidden items** — temporarily includes items hidden with the checkbox.
 - **EAN-DB** — opens the configured EAN database manager.
 - **Scan queue** — displays queued scans, quantities, modes, and timestamps and provides Process and Clear actions.
 
-The minimum-stock filter checks each variant. EAN variants use their product minimum from the EAN database; manual variants use the minimum stored with their inventory item. An empty minimum falls back to the configured card threshold. A grouped row matches the filter when at least one of its variants reaches or falls below its minimum.
+EAN variants use their product minimum from the EAN database; manual variants use the minimum stored with their inventory item. An empty individual minimum falls back to the configured card threshold. A grouped item with a shared group minimum compares its combined stock with that value. Without a shared group minimum, the filter checks the individual variants and a grouped row matches when at least one variant matches.
+
+The scan-queue button displays the number of pending entries in parentheses when the queue is not empty.
 
 The grouping switch changes the display only. It does not merge or delete the underlying inventory entries.
 
@@ -92,7 +103,7 @@ A grouped item instead shows **Total stock** and **Manage variant stock**. Open 
 
 The editor title distinguishes **Edit EAN item**, **Edit item**, **[GROUPED]**, and **[GROUP MEMBER]**. A grouped row uses **Edit item [GROUPED]**, including groups containing both EAN and manual variants.
 
-For an EAN variant, **Minimum stock (optional)** shows its effective value beside **Edit EAN product**. The value comes from the shared EAN database, or from the card default when no product value is set. Open the EAN product editor to change it. For a manual variant, edit the minimum directly in the normal editor or variant dialog. Empty means the card default, or no minimum when the card threshold is empty.
+For an EAN variant, **Minimum stock (optional)** is a read-only display beside **Edit EAN product**. The value comes from the shared EAN database, or from the card default when no product value is set. Clicking the display or button opens the EAN product editor. For a manual variant, edit the minimum directly in the normal editor or variant dialog. Empty means the card default, or no minimum when the card threshold is empty.
 
 The barcode button opens the EAN information view. It closes the current editor first, preventing stale stock fields. **Back** from the EAN product editor returns to the view that opened it: the item editor, variant dialog, or EAN overview. When opened from the database manager, Back returns to the database list.
 
@@ -117,7 +128,7 @@ For example:
 | Without EAN | 3 |
 | Grouped display: Milk | 6 |
 
-The group is a visual summary of entries sharing both name and category. Scanning a known EAN changes its own stock, not the other variants. Plus/minus on a grouped row asks which variant to book; **Without EAN** is always offered. In ungrouped view, the controls book the selected variant directly.
+The group is a visual summary of entries sharing both name and category. Scanning a known EAN changes its own stock, not the other variants. Plus/minus on a grouped row asks which variant to book; **Without EAN** is always offered. In ungrouped view, the controls book the selected variant directly. Product details show complete EAN values instead of shortened suffixes.
 
 Hiding one variant does not hide its siblings. The hidden-item toggle controls whether hidden variants are included in the displayed view.
 
@@ -133,6 +144,23 @@ Stock is stored in each inventory item's name. Its description stores the EAN id
 {"schema":1,"type":"isl_inventory_variant","ean":null,"minimumStock":2}
 ```
 
+### Shared minimum stock for a group
+
+A group containing at least two variants can have one **Group minimum stock (optional)**. It is edited on the grouped item and compared with the combined stock of every EAN and manual variant in that name/category group.
+
+For example, three milk variants with stocks `2`, `0`, and `1` have a combined stock of `3`. With a group minimum of `2`, the group is above its minimum even though one individual variant is empty.
+
+The same group value is stored in the inventory metadata of every current member:
+
+```json
+{"schema":1,"type":"isl_inventory_variant","ean":"4061462043048","groupMinimumStock":2}
+```
+
+- Leaving the group minimum empty uses the individual product/manual minimums and card default.
+- Moving or renaming variants keeps the value consistent. If two groups with different values are combined, the card asks which value to retain.
+- When fewer than two variants remain in a group, the shared value is removed and individual minimum rules apply again.
+- The shared value belongs to this inventory list. It is not written to the shared EAN product database.
+
 The EAN database stores product metadata and EAN minimums, not stock. Reusing it across shopping and inventory cards does not share their stock.
 
 Existing inventory items without valid variant metadata are treated as manual **Without EAN** entries; the card does not guess which EAN their previous stock belonged to. Do not replace the inventory metadata with free-form descriptions.
@@ -147,10 +175,13 @@ Available policies include:
 
 - Transfer every actual removal 1:1.
 - Transfer when the remaining stock reaches or falls below a minimum.
+- Use a shared group minimum based on the combined stock of grouped variants.
 - Disable automatic transfer globally or for one product.
 - Use 1:1, minimum stock, confirmation, or no automatic transfer for manual variants without EAN.
 
 The source stock is changed locally. The target addition waits in the dedicated transfer To-do list until the receiving card becomes visible.
+
+When a shared group minimum triggers a transfer, the card sends the shared item name and category without a specific EAN. The optional **Always transfer grouped items by name** setting applies the same neutral group identity to other grouped transfers as well. See [ISL transfer list](EAN-Transfer#grouped-inventory-items).
 
 If transferred items use categories that are not configured on the receiving card and dynamic categories are disabled, the items still exist in the target To-do list but are intentionally hidden. The card displays a discreet information notice with a Details action. Enable dynamic categories or edit the affected item and assign an available category.
 

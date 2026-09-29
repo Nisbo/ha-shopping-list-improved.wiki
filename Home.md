@@ -10,6 +10,7 @@ Welcome to the documentation for **Improved Shopping List Card**, a custom Home 
 - [Chips](Chips)
 - [To-do mode](To-do-Mode)
 - [Inventory mode](Inventory-Mode)
+- [Languages](Languages)
 - [List change script](List-Script-Output)
 - [EAN scanner](EAN-Scanner)
 - [Configuration reference](Configuration-Reference)
@@ -17,4 +18,4 @@ Welcome to the documentation for **Improved Shopping List Card**, a custom Home 
 
 EAN, inventory, category-display, and script-output features are documented below. The remaining sections will be expanded over time.
 
-> The EAN, inventory, category-display, and list-script documentation reflects **3.2.0-BETA-7.29**. Individual pages state when a feature was introduced.
+> The EAN, inventory, category-display, language, and script-output documentation reflects **3.2.0-BETA-8.3**. Individual pages state when a feature was introduced.

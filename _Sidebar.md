@@ -7,6 +7,7 @@
 - [Chips](Chips)
 - [To-do mode](To-do-Mode)
 - [Inventory mode](Inventory-Mode)
+- [Languages](Languages)
 - [List change script](List-Script-Output)
 
 ### EAN Scanner
