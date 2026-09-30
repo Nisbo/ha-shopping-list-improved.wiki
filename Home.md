@@ -1,21 +1,40 @@
-# Improved Shopping List Card Wiki
+# Improved Shopping List Card
 
-Welcome to the documentation for **Improved Shopping List Card**, a custom Home Assistant card for shopping lists and To-do entities.
+This wiki documents **Improved Shopping List Card 3.2.0-BETA-9.3**, a custom Home Assistant Lovelace card for shopping lists, general To-do lists, and lightweight inventory lists.
 
-## Documentation
+The card uses a Home Assistant `todo` entity as its list. It does not replace the entity: changes made by the card are stored in Home Assistant and can also be seen by other clients. Some card-specific information is encoded in item names or descriptions, so another client may display more technical text than this card does.
 
-- [Installation](Installation)
-- [Card configuration](Card-Configuration)
+## Choose a mode
+
+| Mode | Use it for | Main features |
+| --- | --- | --- |
+| [Shopping list](Shopping-List-Mode) | Groceries and reusable lists with quantities | Quantity controls, categories, chips, suggestions, EAN lookup, exports and notifications |
+| [To-do](To-do-Mode) | Tasks and appointments | Due dates, recurrence, due warnings and date filters |
+| [Inventory](Inventory-Mode) | Tracking stock in a To-do entity | Stock-in, stock-out, correction and registration modes, minimum stock and EAN variants |
+
+Product, EAN and inventory functions apply only where they make sense. A normal To-do task never needs an EAN product record.
+
+## Start here
+
+1. [Install the card](Installation).
+2. Add it to a dashboard and select a To-do entity in the [card configuration](Card-Configuration).
+3. Choose the appropriate mode.
+4. Add optional features such as [categories](Categories), [chips](Chips), or [EAN scanning](EAN-Scanner).
+
+Most settings are available in Home Assistant's visual card editor. Complex lists such as categories, dishes and custom CSS use the editor's YAML field. The [configuration reference](Configuration-Reference) lists every supported YAML option, its default and the modes it affects.
+
+## Feature guides
+
 - [Categories](Categories)
-- [Chips](Chips)
-- [To-do mode](To-do-Mode)
-- [Inventory mode](Inventory-Mode)
-- [Languages](Languages)
+- [Chips and suggestions](Chips)
+- [Dishes](Dishes)
+- [Exports and notifications](Exports-and-Notifications)
+- [EAN scanner and manual EAN input](EAN-Scanner)
+- [EAN product database](EAN-Product-Database)
+- [EAN scan queue](EAN-Scan-Queue)
+- [ISL transfer list](EAN-Transfer)
+- [EAN script output](EAN-Script-Output)
 - [List change script](List-Script-Output)
-- [EAN scanner](EAN-Scanner)
-- [Configuration reference](Configuration-Reference)
+- [Languages](Languages)
+- [Admin Options](Admin-Options)
 - [Troubleshooting](Troubleshooting)
-
-EAN, inventory, category-display, and script-output features are documented below. The remaining sections will be expanded over time.
-
-> The EAN, inventory, category-display, language, and script-output documentation reflects **3.2.0-BETA-8.3**. Individual pages state when a feature was introduced.

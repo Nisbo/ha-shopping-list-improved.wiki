@@ -1,6 +1,6 @@
 # EAN Scanner
 
-> Available since **3.2.0-BETA-1.0**. This page reflects **3.2.0-BETA-7.29**.
+This page describes the EAN features in **3.2.0-BETA-9.3**.
 
 The card can look up products from EANs entered manually, scanned with the built-in phone camera over HTTPS, or received through Home Assistant from the optional Bluetooth scanner listed below. Found products can then be added to the visible shopping list.
 
@@ -141,7 +141,7 @@ Do not keep two enabled cards with the same scanner address visible at the same 
 
 Different visible cards can use different scanners when each card has its own scanner address and list entity.
 
-Inventory mode adds Stock in, Stock out, and Register workflows to the same scanner transport. See [Inventory Mode](Inventory-Mode#booking-modes). Scanner control QR codes can switch these modes without touching the dashboard.
+Inventory mode adds Stock in, Stock out, Register, and Correct workflows to the same scanner transport. See [Inventory Mode](Inventory-Mode#booking-modes). Scanner control QR codes can switch these modes without touching the dashboard.
 
 ## Ways to use EAN lookup
 
@@ -188,8 +188,6 @@ A known product with a stored category is normally added without opening the rev
 The product name saved in the Home Assistant EAN database is the final shopping-list name. Brand and package quantity remain available as separate metadata, but are not appended again when that database record is used. This allows several EANs to deliberately point to the same simple name, such as `Milk`.
 
 ## Removal mode
-
-> Requires **3.2.0-BETA-4.4 or newer**.
 
 Removal mode uses a scan to reduce or remove an item from the current shopping list:
 

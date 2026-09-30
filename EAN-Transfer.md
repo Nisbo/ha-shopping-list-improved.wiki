@@ -1,6 +1,6 @@
 # ISL Transfer List
 
-> Requires **3.2.0-BETA-6.1 or newer**. This page reflects **3.2.0-BETA-8.3**.
+This page describes ISL transfer in **3.2.0-BETA-9.3**.
 
 The ISL transfer list lets one Improved Shopping List card send resolved shopping actions to another shopping-list card. A dedicated Home Assistant To-do list acts as a persistent queue, so the sending and receiving cards do not have to be visible at the same time.
 
@@ -95,7 +95,7 @@ For the card-wide **Minimum stock** behavior, products without a product-specifi
 
 The source list is always changed first. Only the quantity actually removed is released to the target. If the source contains fewer items than requested, only the removed quantity is transferred. If no exact source item exists, nothing is sent.
 
-Inventory-mode stock corrections made in the normal item editor are reconciliation actions, not ordinary 1:1 removals. When a correction crosses an applicable minimum-stock threshold, the card asks whether one item should be transferred. Declining keeps the corrected stock local.
+Inventory stock corrections are reconciliation actions and never create an automatic ISL transfer, even when the new value is below a minimum. The correction dialog states this explicitly. If a usable target is configured, it also provides **Quantity to transfer manually (without changing stock)** as a separate action.
 
 ## Minus button and items without EAN
 
@@ -205,4 +205,4 @@ The existing [EAN script](EAN-Script-Output) continues to report scan and transf
 
 ## Troubleshooting
 
-See [EAN troubleshooting](EAN-Troubleshooting#isl-transfer-list) for configuration and failed-record checks.
+See [EAN troubleshooting](EAN-Troubleshooting#isl-transfers-are-not-processed) for configuration and failed-record checks.

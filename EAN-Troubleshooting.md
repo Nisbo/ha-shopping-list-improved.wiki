@@ -1,177 +1,143 @@
 # EAN Troubleshooting
 
-> This page describes the EAN and inventory implementation in **3.2.0-BETA-7.16**.
+This page covers EAN, Inventory, and ISL transfer behavior in **3.2.0-BETA-9.3**. For general installation and display problems, see [Troubleshooting](Troubleshooting).
 
-## A real scanner works but a manually fired test event does not
+## A physical scanner works but a test event does not
 
-Normal scanner operation for non-administrator users uses the Home Assistant `state_changed` event from the scanner entity. A manually fired `eyoyo_barcode_scanned` test event does not update that entity. The card's direct custom-event subscription is protected by Home Assistant and is therefore available only to administrator users.
+Normal scanner operation can use the scanner entity's `state_changed` event. A manually fired `eyoyo_barcode_scanned` event does not update that entity, and the direct custom-event subscription requires an administrator account.
 
-Verify that:
+For a test event, verify that:
 
-- The test is performed with an administrator account.
-- The card is visible in the active dashboard view.
-- Local scan processing is enabled in Admin Options on that device.
-- The configured scanner address matches the event address.
+- the dashboard user is an administrator;
+- the card is visible in the active browser tab;
+- **Process EAN scans on this device** is enabled in Admin Options;
+- the configured scanner address exactly matches `data.address`;
+- the card is in Shopping or Inventory mode.
 
-The optional admin-only `call_service` subscription is unrelated to scanner transport. It lets the card refresh sooner when the selected To-do entity is changed through Home Assistant service calls. Normal list display, list actions, physical scanner operation, and non-administrator use do not depend on it.
+Fire an event with event type `eyoyo_barcode_scanned`; do not call a service with that name.
 
-## A test event says it was fired but the card does nothing
+## A red scanner warning is shown
 
-- Keep the card visible in the active browser tab.
-- Enable local processing in Admin Options.
-- Use the exact scanner address configured on the card.
-- Make sure the card is in Shopping mode.
-- Fire `eyoyo_barcode_scanned`, not an action with that name.
-- The direct custom-event test requires administrator permissions. A real scanner entity update is the normal path for non-administrator dashboard users.
+Local scan processing is enabled but no scanner address is configured. Enter the address under **Card editor → EAN Scanner** or disable scan processing for that browser.
 
-## The card shows a red scanner warning
+To find the address, listen for `eyoyo_barcode_scanned` under **Settings → Developer tools → Events**, scan a product, and copy `data.address`.
 
-Local scan processing is enabled but `ean_scanner_mac` is missing. Configure the scanner address in the card editor or YAML and save the card again.
+## A product is processed twice
 
-## Find the scanner address
+Check for two visible receivers:
 
-Listen to `eyoyo_barcode_scanned` under **Settings → Developer tools → Events**, scan a product, and copy `data.address`.
+- the same dashboard is open in two visible windows;
+- two visible cards use the same scanner address;
+- local processing is enabled for both cards.
 
-The address is not necessarily displayed as an attribute in the normal device or entity dialog.
-
-## The same product is added twice
-
-Check for multiple visible receivers:
-
-- The same dashboard may be open in two visible windows.
-- Two visible cards may have the same scanner address.
-- Scan processing may be enabled for both cards.
-
-Only one visible card should process a particular scanner address at a time.
+Only one visible card should process a particular scanner at a time.
 
 ## A product is not found
 
-The card checks the configured [Home Assistant EAN product database](EAN-Product-Database), local EAN file, and then Open Food Facts. The Home Assistant database is a dedicated To-do list that you create and reserve for EAN product records. Open Food Facts can return HTTP 404 for unknown products; this is an expected lookup result.
+Lookup order is:
 
-The unknown-product dialog provides:
+1. Home Assistant EAN product database;
+2. local EAN file;
+3. Open Food Facts.
 
-- **Try again**
-- **Enter manually**
-- **Later**
-- **Discard**
+An Open Food Facts `404` can simply mean that the EAN is unknown. The dialog offers **Try again**, **Enter manually**, **Later**, and **Discard**. Temporary online failures are not stored as permanent missing products.
 
-Temporary Open Food Facts failures are not cached as permanent missing products.
+## A deferred product returns later
 
-## A deferred product keeps returning
+**Later** deliberately keeps the scan in the browser queue. Use **Discard** for only that entry or **Clear** in Admin Options for the complete local queue. A dashboard reload keeps deferred scans but does not automatically reopen them.
 
-Selecting **Later** intentionally keeps the scan in the local queue. Use **Discard** to remove only that product, or use **Clear** in Admin Options to delete the complete queue.
+## The EAN database contains invalid entries
 
-Refreshing the dashboard does not automatically reopen deferred products. Use **Process** in Admin Options when they should be reviewed again.
+The selected To-do entity contains an item whose description is not a valid EAN database record. The card ignores that item and continues to load valid products.
 
-## The EAN database reports invalid entries
+Use a dedicated To-do list that supports descriptions. Open **Admin Options → EAN database**, select the invalid-entry count, and inspect or delete the affected records. Do not use the same entity as the visible shopping list.
 
-The selected To-do list contains one or more entries whose descriptions are not valid EAN database JSON records. These entries are ignored.
+## A saved product name changes unexpectedly
 
-Use a dedicated [Home Assistant EAN product database](EAN-Product-Database) and remove unrelated or malformed entries. The normal shopping-list entity must not also be used as the database.
+The name stored in the EAN database is the final list name. Brand and package quantity remain metadata and are not appended again when that saved record is used.
 
-Open **Admin Options** and select the red invalid-entry count to inspect and delete invalid records.
+Open the database manager, edit the product, and save exactly the name that should appear. Refreshing from Open Food Facts updates its original metadata while preserving the custom saved name and category.
 
-## A stored product gets brand or quantity appended again
+## Brand cannot be toggled in the review dialog
 
-Since **3.2.0-BETA-4.5**, the product name stored in the EAN database is treated as the final shopping-list name. Brand and package quantity remain metadata and are not appended again for database records.
+When the product name already contains the brand, the card locks that option to prevent duplication. For example, `Pepsi Lemon Zero` is kept instead of producing `Pepsi Lemon Zero – Pepsi`.
 
-Open **Admin Options → EAN database**, select the product, and save the exact name that should appear in the shopping list.
+## Removal cannot find the product
 
-## Removal mode cannot find a product
+Removal uses the exact saved product name. Verify that:
 
-Removal mode deliberately searches for the exact product name returned by EAN lookup. For a database hit, this is the final name stored in the EAN database. Check that:
+- the EAN resolves successfully;
+- the EAN database name matches the current list name;
+- the item was not renamed independently after it was added;
+- the correct source list is open;
+- the selected EAN variant has stock in Inventory mode.
 
-- The EAN can be resolved by the configured EAN database, local EAN file, or Open Food Facts.
-- The resolved product name exactly matches the shopping-list item name.
-- The shopping-list item was not renamed after being added.
-- The correct shopping-list card is currently visible.
+The card intentionally does not guess between differently named products.
 
-Brand and package quantity metadata are not alternative names. The card does not guess which differently named item should be removed.
+## No chip is created after EAN input
 
-## The list stays filtered after a removal scan
+Both settings must be enabled:
 
-Update to **3.2.0-BETA-4.6 or newer**. The card clears the temporary EAN filter and immediately renders the full list again after processing a removal.
+1. local chip creation under **Chips**;
+2. **Create chips for EAN products** under **EAN Scanner**.
 
-## Brand is locked in the product dialog
+The EAN-specific option applies to Bluetooth scans, camera scans, manual EAN input, and EAN database suggestions.
 
-If Open Food Facts returns a product name such as `Pepsi Lemon Zero` and the brand `Pepsi`, the brand is already present in the name. The Brand control is active but locked because appending it would produce a duplicate.
+## The script is not called
 
-## No local chip is created
+Verify the relevant script output separately:
 
-Both conditions must be true:
+- **Run EAN script** and a valid `script.*` entity for EAN workflow statuses;
+- **Send list changes to a script** and its own valid entity for completed list changes.
 
-1. Local chips are enabled globally.
-2. **Create chips for scanned products** (`ean_create_chip`) is enabled under EAN Scanner.
+Check the Home Assistant script trace and the browser console. A script error does not reverse a successful list operation.
 
-The EAN-specific option is disabled by default.
+`scan_received` normally has no product name because it is emitted before lookup. Use `product_found` or a final status when the name is required. `logbook.log` writes to **Activity**, not **Settings → System → Logs**.
 
-## The configured script is not called
+## ISL transfers are not processed
 
 Verify that:
 
-- **Run EAN script** is enabled.
-- A valid `script.*` entity is selected.
-- The dashboard user has permission to run that script.
-- The script still exists under **Settings → Automations & scenes → Scripts**.
-- The script trace does not show a YAML or action error.
+- all participating cards use the same dedicated transfer To-do entity;
+- that entity supports descriptions and is not also used as a product database or shopping list;
+- the sender uses `send` or `send_receive` and has a valid target;
+- the selected transfer actions include the current action;
+- the receiver uses `receive` or `send_receive`;
+- the receiver card's `entity` exactly matches the transfer destination;
+- the receiver is visible.
 
-The card logs script-call failures in the browser console without stopping scan processing.
+Transfers wait while the receiver is closed. Consecutive additions for one product are combined; different products are intentionally written one after another so Home Assistant can confirm every change.
 
-## `scan_received` has no product name
+Records in `source_pending` have not confirmed their source removal. A `failed`, `processing`, or `completed` record is not executed as fresh work. Before manually changing an ambiguous record, inspect both the target list and the transfer list.
 
-This is expected. `scan_received` is emitted before product lookup. Use `product_found`, `product_added`, or `product_quantity_increased` when the product name is required.
+## A transferred item exists but is not visible
 
-## `logbook.log` does not appear in System Logs
+Its category may not be configured on the receiving card while dynamic categories are disabled. The transfer has still succeeded.
 
-`logbook.log` writes to **Activity**, not **Settings → System → Logs**. Open the Activity page or `/logbook`.
+Use the information notice above the list to open the hidden-item details. Enable dynamic categories or edit the item and assign a configured category. When transfers may introduce new categories, enabling dynamic categories on the receiver avoids this situation.
 
-Use persistent notifications during testing when highly visible output is preferred.
+## Correcting stock did not send anything
 
+This is intentional. **Correct** mode and the stock-correction dialog reconcile local stock and suppress automatic ISL transfer, even when the new value is below a minimum.
 
-## ISL transfer list
+When a usable transfer target is configured, use **Quantity to transfer manually (without changing stock)** in the same dialog if an item should also be sent.
 
-If scans are not transferred, verify that:
+## A grouped minimum behaves differently from an EAN minimum
 
-- Every participating card uses the same dedicated `ean_transfer_entity`.
-- The transfer entity is a To-do list that supports descriptions.
-- It is not also used as a shopping list or EAN database.
-- A sender has `ean_transfer_mode: send` or `send_receive`.
-- A sender has a valid `ean_transfer_target_entity` different from its own shopping list.
-- `ean_transfer_actions` includes the current add or removal action.
-- A receiver has `ean_transfer_mode: receive` or `send_receive`.
-- The receiver card's own `entity` exactly matches the transfer destination.
-- The receiving card is visible.
+A shared group minimum is compared with the combined stock of all variants in that group. A product-specific EAN minimum is compared with that EAN variant unless a shared group minimum exists.
 
-When a receiver is opened with several waiting entries, consecutive transfers for the same product are combined into one quantity change. Different products are intentionally processed one after another and can appear visibly in sequence. This prevents parallel Home Assistant To-do writes from overwriting one another.
-
-If a matching target item is completed, receiving an addition reactivates it. If the item is active, its current quantity is increased.
-
-Entries with `source_pending`, `failed`, `processing`, or `completed` in their JSON description are deliberately not executed as new pending work. `source_pending` means the removal transfer has not yet confirmed the local source-list change. Check the target shopping list before changing or deleting an ambiguous record. A completed record that remains in the queue means the target action succeeded but deletion could not be confirmed.
-
-The transfer list is persistent, but its processing is still performed by a visible frontend card. It does not replace a backend integration.
-
-## A transferred item exists in Home Assistant but is not visible
-
-The item may use a category that is not configured on the receiving card while dynamic categories are disabled. The card intentionally keeps such items out of the visible category list and displays an information notice above the list.
-
-Select **Details** in that notice to inspect the hidden items. Enable dynamic categories or edit an affected item and assign a category configured on the receiving card.
-
-The transfer has still succeeded. Do not send it again merely because the item is hidden.
+Changing the shared minimum writes it to every current member. Moving or separating members can therefore require confirmation. See [Inventory Mode](Inventory-Mode#shared-minimum-stock-for-a-group).
 
 ## Undo asks how to handle the target list
 
-This appears when the original transfer is already processing or no longer exists in the transfer To-do list. The card cannot prove whether the target list has already changed.
+The original transfer is already processing or no longer present, so the card cannot prove whether the target changed.
 
-- **Correct stock + target list** restores local stock and queues a compensation removal for the target.
-- **Correct stock only** restores local stock and leaves the target unchanged.
-- **Do not undo** changes neither list.
+- **Correct stock + target list** restores local stock and queues a compensating target removal.
+- **Correct stock only** restores local stock and leaves the target untouched.
+- **Do not undo** leaves both lists unchanged.
 
-The target card must have receiving enabled and become visible before a compensation transfer can be processed. If target correction fails, the local stock restoration remains in place and the card reports the partial result.
+The target card must have receiving enabled and become visible to apply a compensation record. Undo is available for 30 seconds after the latest local stock-in or stock-out booking and disappears after another booking, a mode change, or a reload.
 
-## The Undo action disappeared
+## A barcode badge shows several EANs
 
-Undo is deliberately temporary and local to the current card instance. It disappears after 30 seconds, another inventory booking, a booking-mode change, or a card reload. Registration and deliberate stock corrections are not offered as last-booking Undo actions.
-
-## A barcode badge shows more than one EAN
-
-Several EAN database records use the same final product name. They intentionally share one shopping-list or inventory item and therefore one combined quantity. Changing that item's stock affects every EAN assignment with the same final name.
+Several database records use the same saved item name. Shopping mode represents them as one shared list quantity. Inventory mode can track the variants separately and show them as one grouped total. Open the barcode badge or the Inventory variant dialog to see the individual records.

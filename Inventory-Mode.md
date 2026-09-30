@@ -1,6 +1,6 @@
 # Inventory Mode
 
-> Requires **3.2.0-BETA-7.0 or newer**. This page reflects **3.2.0-BETA-8.3**.
+This page describes Inventory mode in **3.2.0-BETA-9.3**.
 
 Inventory mode uses a Home Assistant To-do entity as a simple stock list. It keeps products at quantity zero, provides dedicated stock-in and stock-out controls, and can connect removals to another shopping list through the [ISL transfer list](EAN-Transfer).
 
@@ -15,7 +15,10 @@ type: custom:ha-shopping-list-improved
 entity: todo.inventory
 mode: inventory
 inventory_default_action: none
+inventory_mode_timeout: 0
 inventory_group_variants: true
+inventory_show_product_details: true
+inventory_show_category_minimum_status: true
 inventory_mark_above_minimum: none
 inventory_mark_at_minimum: none
 inventory_mark_below_minimum: orange
@@ -26,8 +29,11 @@ Inventory-specific options are under **Card editor → Items**:
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `inventory_default_action` | `none` | Booking mode selected whenever the card loads: `none`, `add`, `remove`, or `register`. |
+| `inventory_default_action` | `none` | Booking mode selected whenever the card loads: `none`, `add`, `remove`, `register`, or `correct`. |
+| `inventory_mode_timeout` | `0` | Seconds before a temporary mode returns to the start mode. `0` disables automatic reset. |
 | `inventory_group_variants` | `true` | Visually groups separately stored EAN and manual variants with the same name and category. The toolbar switch temporarily changes this view. |
+| `inventory_show_product_details` | `true` | Shows original product name, brand, package quantity and full EAN below the saved name. |
+| `inventory_show_category_minimum_status` | `true` | Adds the number of displayed rows/groups below their effective minimum to category headings. |
 | `inventory_mark_above_minimum` | `none` | Mark stock above its minimum with `green` or use `none`. |
 | `inventory_mark_at_minimum` | `none` | Mark stock equal to its minimum with `orange`, `red`, `green`, or `none`. |
 | `inventory_mark_below_minimum` | `orange` | Mark stock below its minimum with `orange`, `red`, or `none`. |
@@ -39,15 +45,18 @@ The settings affect Inventory mode only. Shopping and general To-do cards ignore
 
 ## Booking modes
 
-The mode bar at the top of the inventory card provides three booking modes:
+The mode bar at the top of the inventory card provides four booking modes:
 
 - **Stock in** — scans, EAN entries, suggestions, and normal item input increase stock.
 - **Stock out** — the same input methods reduce stock. Stock never becomes negative.
 - **Register** — scans and EAN entries create or update the EAN product record and add a missing inventory item with stock zero. Existing stock is not changed.
+- **Correct** — scans and EAN entries open a stock dialog. Enter the counted stock directly. A correction never creates an automatic ISL transfer. The dialog can optionally send a separate quantity to the configured target without changing stock and can open the normal item/EAN editor.
 
 Select an active mode again to return to **No booking active**. When no mode is active, the Add button asks you to select a mode first.
 
-The selected start mode is restored from `inventory_default_action` whenever the card loads. A reload does not preserve a temporary mode selected during the previous session.
+The selected start mode is restored from `inventory_default_action` whenever the card loads or the dashboard view is opened again. A temporary mode is not retained when leaving and returning to the view.
+
+Set `inventory_mode_timeout` to return a temporary mode to the start mode after inactivity. The remaining seconds appear in the active mode button. Every successful booking restarts the countdown. The configured start mode itself has no countdown because there is nothing to reset. Use `0` to disable the timeout.
 
 ### Scanner control codes
 
@@ -57,6 +66,7 @@ Open the QR-code button in the mode bar to display control codes for changing th
 ISL:INVENTORY:ADD
 ISL:INVENTORY:REMOVE
 ISL:INVENTORY:REGISTER
+ISL:INVENTORY:CORRECT
 ```
 
 Scan one of these codes with the scanner configured for the card. The card must be visible and locally enabled for scanner processing, just like a product scan.
@@ -95,6 +105,8 @@ The scan-queue button displays the number of pending entries in parentheses when
 
 The grouping switch changes the display only. It does not merge or delete the underlying inventory entries.
 
+With `inventory_show_category_minimum_status: true`, a category with affected rows shows an additional note such as **2 below minimum**. The normal category number counts the rows currently displayed: a grouped `Milk` row counts once even when it contains three variants. The minimum note also counts a displayed group once. With a shared group minimum it compares combined stock and counts that physical group only once in either view. Without a shared minimum, a grouped row counts once when at least one member is below its own effective minimum; in ungrouped view those variants are counted separately. No minimum note is shown when the count is zero or the option is disabled.
+
 ## Editing stock
 
 Open an item to change its name, category, and stock. A single variant provides a stock field with minus and plus buttons and direct numeric entry.
@@ -109,13 +121,15 @@ The barcode button opens the EAN information view. It closes the current editor 
 
 Direct stock corrections reconcile a count rather than book an ordinary removal. When a downward correction in the normal inventory editor crosses an applicable minimum threshold, the card can ask whether one item should be sent to the target list. Declining keeps the corrected stock local.
 
+The dedicated **Correct** booking mode always suppresses automatic ISL transfer, including when the corrected value is below a minimum. Its dialog states this explicitly. **Quantity to transfer manually (without changing stock)** remains available when a usable transfer list and target are configured. Successful corrections send `inventory_corrected` to the List change script and, for an EAN scan, to the EAN script. Manual sends use `inventory_manual_transfer`.
+
 The EAN product editor also provides **Stock in this list → Correct stock**. It corrects only that EAN variant in Inventory mode, without an automatic ISL transfer. The result appears immediately below the stock row. In Shopping mode, the correction applies to the shared list item matched by the saved name.
 
 The separated quantity control is also available in Shopping mode, where the minimum quantity is one. Use Delete to remove a shopping-list item completely.
 
 ## Separate variants and grouped display
 
-> Available from **3.2.0-BETA-7.17**. Requires an inventory To-do entity supporting item descriptions.
+Separate variant tracking requires an inventory To-do entity that supports item descriptions.
 
 Several EANs can deliberately use the same saved name, such as `Milk`. In Inventory mode they have separate stock entries. A manual **Without EAN** entry can exist alongside them.
 
@@ -196,7 +210,7 @@ Undo is available only:
 - Until the booking mode changes.
 - Until the card reloads.
 
-Registration and deliberate stock corrections from an editor are not included.
+Registration and deliberate stock corrections, including the Correct booking mode, are not included.
 
 If the booking created a transfer:
 
@@ -209,7 +223,7 @@ The target card needs transfer receiving enabled. It does not need Send and rece
 
 ## Script output
 
-Undo operations use the optional EAN script configured on the card. Relevant statuses are:
+Inventory operations can use both optional scripts. A correction reports `inventory_corrected` to the EAN script and List change script. A manual send reports `transfer_sent` with `action: inventory_manual_transfer` to the EAN script, and `inventory_manual_transfer` to the List change script. Undo-related EAN statuses are:
 
 ```text
 inventory_undo_completed

@@ -1,71 +1,73 @@
 # List Change Script
 
-> Requires **3.2.0-BETA-7.29 or newer**. This page reflects **3.2.0-BETA-7.29**.
+The card can call a Home Assistant script after a successful list change made through this card. This works in Shopping, Inventory, and To-do modes and is useful for notifications or forwarding clean item data to another system.
 
-The card can call a Home Assistant script after a successful addition, deletion, quantity change, or rename in its own list. This works in Shopping, Inventory, and To-do modes. It can provide formatted notifications or forward clean item data to an external system.
+This output is separate from the [EAN script](EAN-Script-Output). The list script reports completed list changes; the EAN script reports stages of barcode lookup, transfer, and inventory workflows. Both can run at the same time.
 
-This is separate from the [EAN script](EAN-Script-Output). The list script does not emit scan-received, product-found, or review-dialog statuses. Both scripts can run in parallel and use different script entities.
+## Configuration
 
-## Setup in the GUI
+1. Create a script under **Settings → Automations & scenes → Scripts**.
+2. Note its entity ID, such as `script.shopping_list_changes`.
+3. Open **Card editor → Sync / Transfer**.
+4. Select the script under **List changes script**.
+5. Enable **Send list changes to a script**.
 
-1. Open **Settings → Automations & scenes → Scripts**.
-2. Create a new empty script.
-3. Open its three-dot menu and select **Edit in YAML**.
-4. Replace the editor contents with the complete example below and save.
-5. Open the card editor and expand **Sync / Transfer**.
-6. Select the new script under **List changes script**.
-7. Enable **Send list changes to a script**.
-
-The script YAML starts with `alias:`. Do not add an outer script-ID key when using the GUI editor.
-
-All script output is optional and disabled by default. A transfer queue is not required; the script works even when ISL transfer mode is disabled. Disabling script output retains the selected script entity.
-
-Card YAML example:
+Equivalent card YAML:
 
 ```yaml
 list_script_enabled: true
-list_script_entity: script.shopping_list_improved_change_notifications
+list_script_entity: script.shopping_list_changes
 ```
 
-Use the entity ID actually assigned by Home Assistant.
+The script works without an ISL transfer list. Disabling the output keeps the selected script entity in the card configuration.
 
 ## Events
 
-| `status` | Meaning |
+The script receives the event name in both `status` and `action`.
+
+| Event | Meaning |
 | --- | --- |
-| `item_added` | A new list entry was added, or a completed shopping item was reactivated. |
-| `item_removed` | A list entry was deleted. `quantity` is `0`; `previous_quantity` is its previous quantity. |
-| `quantity_changed` | An existing entry's quantity changed, including inventory stock becoming zero. |
-| `item_renamed` | The clean item name changed. `previous_name` contains the previous name. |
+| `item_added` | A new entry was added, or a completed shopping item was reactivated. |
+| `item_removed` | An entry was deleted. `quantity` is `0`; `previous_quantity` contains its old quantity. |
+| `quantity_changed` | The quantity of an existing entry changed. |
+| `item_renamed` | The clean item name changed. `previous_name` contains the old name. |
+| `inventory_corrected` | Stock was set in the Inventory correction dialog. This does not create an automatic ISL transfer. |
+| `inventory_manual_transfer` | A quantity was sent manually from the correction dialog without changing local stock. |
 
-Adding more of an existing active item produces `quantity_changed`. Reducing inventory stock to zero keeps the entry and produces `quantity_changed`, not `item_removed`.
+Adding another unit of an existing item produces `quantity_changed`. Inventory stock reaching zero also produces `quantity_changed`, because the entry remains in the inventory list.
 
-A combined rename and quantity edit can produce both corresponding events. Deleting a group or clearing completed entries reports each actual deleted entry separately. Category-only, description-only, due-date-only, sort-only, completion, and visibility changes are not included in these four events.
+Category-only, description-only, due-date-only, completion, sorting, and visibility changes are not reported as list-change events. A combined rename and quantity edit can produce two events.
 
 ## Variables
 
 | Variable | Description |
 | --- | --- |
-| `status` | One of the four event names above. |
-| `name` | Clean item name without the card's category, quantity, sort, or recurrence markers. |
+| `status` | Event name from the table above. |
+| `action` | Same event name; EAN events may use this field for more specific context. |
+| `name` | Clean name without category, quantity, sorting, or recurrence markers. |
 | `category` | Assigned category, or an empty string. |
-| `quantity` | Current quantity; `0` for deletion. General To-do entries use `1`. |
-| `previous_quantity` | Previous quantity for quantity changes, renames, and deletions. Not supplied for additions. |
-| `previous_name` | Previous clean name for `item_renamed` only. |
-| `list_entity` | The list entity configured on the card. |
+| `quantity` | Current quantity; `0` for `item_removed`. General To-do tasks use `1`. |
+| `previous_quantity` | Earlier quantity when a previous item is available. |
+| `previous_name` | Earlier clean name for `item_renamed`. |
+| `list_entity` | Entity displayed by the card. |
 | `mode` | `shopping`, `inventory`, or `todo`. |
-| `ean` | Known EAN, or an empty string when no single EAN is available. |
-| `is_ean` | Whether the entry has known EAN identity or associated EAN database records. |
+| `ean` | Known EAN, or an empty string when there is no single EAN. |
+| `is_ean` | `true` when the item has EAN identity or matching database records. |
+| `quantity_before` | Stock before `inventory_corrected`. |
+| `quantity_after` | Stock after `inventory_corrected`. |
+| `quantity_delta` | Difference between the old and new stock. |
+| `transfer_quantity` | Quantity sent by `inventory_manual_transfer`. |
+| `target_entity` | Destination of `inventory_manual_transfer`. |
 
-Inventory variant metadata distinguishes EAN and manual variants even when they have the same name. An explicit **Without EAN** inventory variant remains manual. In Shopping mode, name-based EAN associations may refer to several product records: `is_ean` can be true while `ean` is empty because the card cannot pick one EAN. The script does not invent an EAN in that case. To-do entries do not require product data.
+Optional variables are omitted when they do not apply. A grouped name may match several EAN records; in that case `is_ean` can be `true` while `ean` is empty because the card does not invent one product identity.
 
-## Formatted notification example
+## Notification example
 
-This example creates a separate persistent Home Assistant notification for each event. Titles contain no icons or emoji. The notification body uses Markdown formatting.
+Paste this into a script's **Edit in YAML** view. Replace only the alias if desired.
 
 ```yaml
-alias: Shopping List Improved - Change Notifications
-description: Displays formatted notifications for list changes.
+alias: Shopping List Improved - List Changes
+description: Shows list changes reported by the card
 mode: queued
 max: 50
 sequence:
@@ -76,56 +78,45 @@ sequence:
           'item_added': 'Item added',
           'item_removed': 'Item removed',
           'quantity_changed': 'Quantity changed',
-          'item_renamed': 'Item renamed'
+          'item_renamed': 'Item renamed',
+          'inventory_corrected': 'Inventory corrected',
+          'inventory_manual_transfer': 'Inventory quantity sent'
         } %}
         {{ titles.get(status | default(''), 'Shopping List Improved') }}
       message: |-
-        {% set event = status | default('') %}
-        {% set item_name = name | default('Unknown item', true) %}
-        {% if event == 'item_added' %}
-        **{{ item_name }}** was added to the list.
-
-        **Quantity:** {{ quantity | default(1) }}
-        {% elif event == 'item_removed' %}
-        **{{ item_name }}** was removed from the list.
-
-        **Previous quantity:** {{ previous_quantity | default('Unknown') }}
-        {% elif event == 'quantity_changed' %}
-        The quantity of **{{ item_name }}** was updated.
-
-        **Quantity:** {{ previous_quantity | default('?') }} → **{{ quantity | default('?') }}**
-        {% elif event == 'item_renamed' %}
-        An item was renamed.
-
-        **Previous name:** {{ previous_name | default('Unknown') }}
-        **New name:** {{ item_name }}
-        **Quantity:** {{ quantity | default(1) }}
-        {% else %}
-        No list event was provided. Test this script by changing an item in the card.
+        **Item:** {{ name | default('Unknown item', true) }}
+        **Action:** `{{ status | default('unknown') }}`
+        **Quantity:** {{ quantity | default('?') }}
+        {% if previous_quantity is defined %}
+        **Previous quantity:** {{ previous_quantity }}
         {% endif %}
-
-        ---
-
+        {% if previous_name is defined %}
+        **Previous name:** {{ previous_name }}
+        {% endif %}
+        {% if quantity_before is defined %}
+        **Correction:** {{ quantity_before }} → {{ quantity_after }}
+        {% endif %}
+        {% if transfer_quantity is defined %}
+        **Transferred:** {{ transfer_quantity }} to `{{ target_entity }}`
+        {% endif %}
         **Category:** {{ category | default('None', true) }}
-        **List:** {{ list_entity | default('Not provided', true) }}
-        **Mode:** {{ mode | default('Not provided', true) }}
+        **List:** `{{ list_entity | default('') }}`
+        **Mode:** `{{ mode | default('') }}`
         {% if ean | default('') %}
-        **EAN:** {{ ean }}
+        **EAN:** `{{ ean }}`
         {% endif %}
 ```
 
-Notifications appear in the Home Assistant notifications panel, not the system logs or Activity view. To test, add an item through the card, change its quantity, rename it, and delete it. A manual script run has no card event data and shows the fallback test message.
+Use `mode: queued` when several rapid changes must be handled in order. A manual run from the script editor has no variables from the card and therefore only tests the fallback values.
 
-`mode: queued` lets successive calls finish in order. For a different integration, replace the notification action with the action supported by that integration. A script can handle only the events it needs by testing `status`.
+## Scope and limitations
 
-## Scope and timing
+- The script runs after a successful Home Assistant list service call made by this card.
+- Direct input, quantity buttons, EAN scans, corrections, and incoming transfers use the same reporting path when they change this card's list.
+- Grouped inventory changes describe the underlying variant that was changed, not a second aggregate item.
+- EAN database writes and transfer-queue maintenance are not ordinary list changes.
+- Changes made in another app, another card, or directly in Home Assistant are not observed by this frontend card.
+- The script receives outgoing data. It is not a background listener or a bidirectional API.
+- A script failure does not undo an already successful list change. Inspect the Home Assistant script trace for details.
 
-- Events are emitted only after a successful list service call made by this card.
-- Scanner bookings, direct EAN entries, ordinary inputs, stock controls, corrections, and incoming transfers use the same list-change reporting boundary when they change the list.
-- Product-database and transfer-queue writes do not produce list events.
-- Grouped inventory events describe the underlying variant, not an additional aggregate row.
-- Changes made directly in Home Assistant, another app, or another card without script output enabled are not reported by this card.
-- The script receives outgoing data only. It is not a bidirectional API or a background change monitor. External apps need their own Home Assistant integration or automation to write back to the list.
-- A script failure does not undo a successful list change. Check the script trace or browser console when output is missing.
-
-The script receives clean values; actual list names still contain the category and quantity markers needed by the card. See [Categories](Categories) for hiding category headers without removing stored category data.
+The values sent to the script are cleaned for external use. The actual To-do summary can still contain the card's internal category and quantity markers. See [Categories](Categories#how-categories-are-stored).

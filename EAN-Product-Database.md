@@ -1,6 +1,6 @@
 # EAN Product Database
 
-> Requires **3.2.0-BETA-2.1 or newer**. Database management requires **3.2.0-BETA-4.3**; fill mode requires **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-7.29**.
+This page describes the EAN product database in **3.2.0-BETA-9.3**.
 
 The card can use a dedicated Home Assistant To-do list as a central product database. Learned products and category assignments are then available to every browser and device using that database.
 
@@ -85,8 +85,6 @@ Do not manually use this To-do list for shopping items or general tasks.
 
 ## Open the database manager
 
-> Requires **3.2.0-BETA-4.3 or newer**.
-
 Open the card's **Admin Options**. The EAN section shows:
 
 ```text
@@ -134,8 +132,6 @@ The EAN itself cannot be changed. Delete the record and scan the correct EAN whe
 
 ## Shopping-list indicators
 
-> Requires **3.2.0-BETA-5.0 or newer**. Product metadata and Open Food Facts actions reflect **3.2.0-BETA-6.0**.
-
 Enable **Use EAN database in search suggestions** to include unique final product names from the database in the card's normal suggestions. Several EANs deliberately mapped to the same name produce one suggestion.
 
 Enable **Show EAN icon for assigned items** to display a barcode indicator beside shopping-list items with an exact final-name match. A number is shown when several EANs use that name. Selecting the indicator opens a read-only overview for all matching records. Each entry shows:
@@ -170,8 +166,6 @@ These fields affect automatic removal transfers only. Stock correction remains l
 The normal Inventory-mode item editor provides a separate stock field. When a downward correction crosses an applicable minimum-stock threshold, the card asks whether one item should be sent to the target shopping list. The correction itself remains local when that question is declined. See [Inventory Mode](Inventory-Mode#editing-stock).
 
 ## Database fill mode
-
-> Requires **3.2.0-BETA-4.4 or newer**.
 
 Fill mode lets you scan and maintain products without adding them to the shopping list:
 

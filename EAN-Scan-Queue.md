@@ -1,6 +1,6 @@
 # EAN Scan Queue
 
-> Requires **3.2.0-BETA-2.1 or newer**. Multiple scan modes require **3.2.0-BETA-4.4**. This page reflects **3.2.0-BETA-8.3**.
+This page describes the local EAN scan queue in **3.2.0-BETA-9.3**.
 
 The queue allows several products to be scanned without waiting for each product dialog to finish.
 
@@ -11,7 +11,7 @@ The queue allows several products to be scanned without waiting for each product
 - Known products can be processed automatically.
 - Products requiring a category or name open the review dialog one after another.
 - The current dialog shows how many active scans remain behind it.
-- Every queue entry remembers the mode in which it was scanned: normal shopping, database fill, removal, inventory stock-in, inventory stock-out, or inventory registration.
+- Every queue entry remembers the mode in which it was scanned: normal shopping, database fill, removal, inventory stock-in, stock-out, registration, or stock correction.
 
 Repeated scans are combined only when both their EAN and scan mode match. The same EAN scanned once for normal shopping and once in database fill mode therefore remains two separate operations. Database-fill entries are processed before other active entries so the newly stored data can be used by later shopping scans.
 
@@ -21,7 +21,7 @@ When scan transfer is enabled, unknown products are still resolved and confirmed
 
 The local scan queue and the ISL transfer queue are separate. When a receiving card is opened, consecutive transfers for the same product are combined into one target quantity update. Different products are written to the target list one after another so each Home Assistant update can be confirmed safely.
 
-When script output is enabled, every accepted scan emits `scan_received` immediately. A scan waiting behind an open product dialog emits its lookup and result statuses only when that queue entry is processed. See [EAN script output](EAN-Script-Output#status-timing-while-the-queue-is-open).
+When script output is enabled, every accepted scan emits `scan_received` immediately. A scan waiting behind an open product dialog emits its lookup and result statuses only when that queue entry is processed. See [EAN script output](EAN-Script-Output#timing-and-the-local-queue).
 
 ## Review actions
 
@@ -71,6 +71,7 @@ The status also shows separate counts for:
 - Shopping list
 - EAN database
 - Removals
+- Inventory bookings and corrections
 
 Inventory mode also provides a **Scan queue** shortcut in its toolbar. When entries are waiting, the button shows their count in parentheses; it shows no count for an empty queue. The button opens a scrollable list showing each queued EAN, combined quantity, scan mode, and creation time. The same dialog provides Process and Clear actions and explicitly reports when the queue is empty.
 

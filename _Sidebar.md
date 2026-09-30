@@ -3,11 +3,21 @@
 - [Home](Home)
 - [Installation](Installation)
 - [Card configuration](Card-Configuration)
-- [Categories](Categories)
-- [Chips](Chips)
+
+### List modes
+
+- [Shopping list mode](Shopping-List-Mode)
 - [To-do mode](To-do-Mode)
 - [Inventory mode](Inventory-Mode)
+
+### Features
+
+- [Categories](Categories)
+- [Chips](Chips)
+- [Dishes](Dishes)
+- [Exports and notifications](Exports-and-Notifications)
 - [Languages](Languages)
+- [Admin Options](Admin-Options)
 - [List change script](List-Script-Output)
 
 ### EAN Scanner
