@@ -17,6 +17,8 @@ Add **Improved Shopping List Card** to a dashboard and open its visual editor. T
 
 Home Assistant switches an object field such as `categories`, `dishes`, or `own_css` to YAML editing. This is expected.
 
+The [Visual Editor Reference](Visual-Editor-Reference) expands every section above and lists all visible controls, descriptions, defaults, choices, affected modes and corresponding YAML keys.
+
 ## YAML editor
 
 Open the card menu and choose **Show code editor** to edit the complete YAML configuration. A practical Shopping-list example is:
@@ -64,4 +66,5 @@ The card hides this formatting in its own display. Other cards, integrations or 
 
 ## Complete reference
 
-The [Configuration Reference](Configuration-Reference) contains every supported YAML key, its type, default, accepted values, affected modes and a short description.
+- The [Visual Editor Reference](Visual-Editor-Reference) follows the editor's visible sections and labels.
+- The [Configuration Reference](Configuration-Reference) contains every supported YAML key, its type, default, accepted values, affected modes and a short description.

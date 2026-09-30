@@ -6,9 +6,13 @@
 - A Home Assistant To-do entity
 - HACS for the recommended installation method
 
-The original Home Assistant Shopping List can be used in Shopping-list mode. For To-do due dates, EAN database records, transfer queues and inventory variant metadata, use a To-do entity that supports the required fields described on the relevant page.
+The original Home Assistant Shopping List can be used in Shopping-list mode. To-do lists created directly in Home Assistant support the fields needed for due dates, EAN database records, transfer queues and inventory variant metadata. Lists provided by external integrations may support fewer fields; check the relevant integration when one of these functions is unavailable.
 
 ## Install with HACS
+
+[![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Nisbo&repository=ha-shopping-list-improved&category=plugin)
+
+Use the button above to open the repository directly in HACS, or install it manually through the HACS interface:
 
 1. Open **HACS → Frontend**.
 2. Search for **Improved Shopping List Card**.

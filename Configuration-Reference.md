@@ -218,6 +218,7 @@ Three sources: every order of `local`, `global`, and `dynamic`, each also with `
 ## Related guides
 
 - [Card configuration](Card-Configuration)
+- [Visual editor reference](Visual-Editor-Reference)
 - [Shopping-list mode](Shopping-List-Mode)
 - [To-do mode](To-do-Mode)
 - [Inventory mode](Inventory-Mode)

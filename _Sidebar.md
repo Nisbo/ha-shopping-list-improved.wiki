@@ -3,6 +3,7 @@
 - [Home](Home)
 - [Installation](Installation)
 - [Card configuration](Card-Configuration)
+- [Visual editor reference](Visual-Editor-Reference)
 
 ### List modes
 
