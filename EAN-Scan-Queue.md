@@ -1,6 +1,6 @@
 # EAN Scan Queue
 
-This page describes the local EAN scan queue in **3.2.0-BETA-9.6**.
+This page describes the local EAN scan queue in **3.2.0-BETA-10.6**.
 
 The queue allows several products to be scanned without waiting for each product dialog to finish.
 

@@ -1,310 +1,266 @@
 # Visual Editor Reference
 
-This page mirrors the sections and controls in the Home Assistant visual card editor for **3.2.0-BETA-9.6**. Open a section to see every setting, its purpose, its control and default, the modes where it applies, and the corresponding YAML key.
+This page mirrors the Home Assistant visual card editor for **3.2.0-BETA-10.6**. Open a section to see its controls, defaults, affected modes, and YAML keys. For a compact technical list and compatibility keys, use the [Configuration Reference](Configuration-Reference).
 
-The visual editor remains the easiest way to configure the card. This page is intended as a preview and explanation of what is available. For a compact technical list and the YAML-only compatibility keys, use the [Configuration Reference](Configuration-Reference).
+The **To-do list entity** selector (`entity`) appears above the expandable sections. If empty, the card uses Home Assistant's original Shopping List. That entity is suitable for Shopping-list mode; user-created `todo.*` entities provide the description and due-date fields used by To-do and Inventory modes.
 
 <details>
-<summary><strong>General settings</strong> — Entity, mode, title, layout, visible controls, Bubble Card support and diagnostics.</summary>
+<summary><strong>General settings</strong> — Mode, title, hint, layout, common controls, and diagnostics.</summary>
 
-Entity, mode, title, layout, visible controls, Bubble Card support and diagnostics.
-
-| Setting | Description | Control and choices | Mode(s) | YAML key |
+| Setting | Description | Control/default | Mode(s) | YAML key |
 | --- | --- | --- | --- | --- |
-| **To-Do-List (Entity)** | If no Entity is selected, Home Assistant's default shopping list will be used automatically. However, this list does not have a due date function and should therefore only be used in 'Shopping List' mode, not in 'To-Do List' mode. | Entity selector. Default: **automatically detected shopping-list entity**. | All | `entity` |
-| **Mode** | Sets how the card is used. Shopping List provides quantities, categories and shopping features without due dates. To-do manages tasks with due dates and recurrence but hides quantity, plus/minus and export controls. Inventory tracks stock in a To-do list, keeps entries at stock 0, and adds booking modes. The original Home Assistant Shopping List does not support due dates. | Dropdown. Default: **Shopping list (`shopping`)**.<br>Choices:<br>Shopping list (`shopping`)<br>To-do list (`todo`)<br>Inventory (`inventory`) | All | `mode` |
-| **Title** | The title for the card. Leave empty to hide it | Text field. Default: **empty**. | All | `title` |
-| **Title Icon** | Displays the selected icon before the title. | Icon selector. Default: **empty**. | All | `title_icon` |
-| **Show next due date in ToDo mode** | Displays the next due date of all items from all categories under the title when in ToDo mode, provided a title is set. Expired items are not shown here; they are indicated by an exclamation mark to the right of the name. | Switch. Default: **On**. | To-do | `show_title_info` |
-| **Show icon for next due date** | Displays a calendar icon before the due date as a visual highlight. | Switch. Default: **On**. | To-do | `show_title_info_icon` |
-| **Show an exclamation mark for due items** | Shows an exclamation mark in the title while in To-Do mode if there are due items in any category. | Switch. Default: **On**. | To-do | `show_title_exclamation_mark` |
-| **Input row position** | Determines whether the input mask (quantity, item, button) is displayed above or below the entries. | Dropdown. Default: **Top (`top`)**.<br>Choices:<br>Top (`top`)<br>Bottom (`bottom`) | All | `input_row_position` |
-| **Button row position** | Determines whether the buttons (message, clear, export) are displayed top or bottom. | Dropdown. Default: **Bottom (`bottom`)**.<br>Choices:<br>Top (`top`)<br>Bottom (`bottom`) | All | `option_row_position` |
-| **Show quantity box** | Shows the small quantity input box (top left) or hides it. | Switch. Default: **On**. | Shopping, Inventory | `show_quantity_box` |
-| **Show input mask** | Shows the full input mask (quantity + text + add button). Useful to restrict input to predefined chips. | Switch. Default: **On**. | All | `show_input_mask` |
-| **Show add button** | Shows the Add button. If hidden, press Enter to add an item. | Switch. Default: **On**. | All | `show_submit_button` |
-| **Show QR Scanner Button (only with https)** | Displays the QR scanner button. Allows scanning one or multiple items at once via QR code. For multiple items, each item must be on a separate line. Quantities can be specified in parentheses, e.g., 'Bananas (6)'. You must access Home Assistant via a https:// connection. | Switch. Default: **Off**. | All | `show_qrscan_button` |
-| **Show admin options button** | Displays an admin options button, which opens a dialog to copy browser chips, dynamic categories, and manually assigned items. | Switch. Default: **On**. | All | `show_admin_button` |
-| **Show message button** | Displays a message button that sends the complete list through every configured notification channel whose manual-send option is enabled. | Switch. Default: **Off**. | Shopping, Inventory | `show_message_button` |
-| **Show 'clear completed' button** | Displays a button to clear all completed items from the list. | Switch. Default: **On**. | All | `show_clear_button` |
-| **Hint text below the input field** | Text shown below the input field for tips or explanations. HTML is allowed. Use a single space to hide the field. | Text field. Default: **localized hint text**. | All | `sub_text` |
-| **Bubble PopUp Card - Mode** | Enable this option if you want to use the card in the Bubble PopUp Card. In the Bubble Card, `background_update: true` and `close_by_clicking_outside: false` must be set for the card to function correctly. | Switch. Default: **Off**. | All | `bubble_card` |
-| **Debug mode** | Writes additional diagnostic messages to the browser console. Should stay disabled during normal use. | Switch. Default: **Off**. | All | `debug_mode` |
+| **Mode** | Chooses Shopping list, To-do, or Inventory behavior. | Dropdown; Shopping list | All | `mode` |
+| **Title** | Card title; empty hides it. | Text; empty | All | `title` |
+| **Title icon** | Icon before the title. | Icon selector; empty | All | `title_icon` |
+| **Hint text below input** | Optional HTML-capable text. One space keeps it visually empty. | Text; localized hint | All | `sub_text` |
+| **Input row position** | Places item input above or below the list. | `top`, `bottom`; `top` | All | `input_row_position` |
+| **Button row position** | Places option buttons above or below the list. | `top`, `bottom`; `bottom` | All | `option_row_position` |
+| **Show input mask** | Shows the item input row. | Switch; On | All | `show_input_mask` |
+| **Show add button** | Shows Submit; Enter still works when hidden. | Switch; On | All | `show_submit_button` |
+| **Show QR scanner** | Opens the camera scanner; camera access requires HTTPS or another secure context. | Switch; Off | All | `show_qrscan_button` |
+| **Show admin options** | Opens browser data, category, EAN database, processing, and queue tools. | Switch; On | All | `show_admin_button` |
+| **Bubble PopUp Card mode** | Applies behavior needed inside a Bubble Card popup. | Switch; Off | All | `bubble_card` |
+| **Debug mode** | Writes extra browser-console diagnostics. | Switch; Off | All | `debug_mode` |
 
 </details>
 
 <details>
-<summary><strong>Items</strong> — Sorting, quantities, completed entries, filters, descriptions, Inventory display and To-do warnings.</summary>
+<summary><strong>Shopping list</strong> — Shopping-only quantity display, EAN removal mode, and dishes.</summary>
 
-Sorting, quantities, completed entries, filters, descriptions, Inventory display and To-do warnings.
+| Setting | Description | Control/default | YAML key |
+| --- | --- | --- | --- |
+| **Show quantity 1** | Displays quantity `1`; otherwise a single item shows only its name. | Switch; Off | `show_quantity_one` |
+| **EAN removal mode by long press** | Holding Add enables EAN removal mode; a normal click or reload ends it. | Switch; Off | `ean_remove_mode` |
+| **Confirm dishes before adding** | Opens a selection dialog before adding a dish. | Switch inside **Dishes**; On | `dishes_confirm_add` |
+| **Dishes** | Reusable item groups. Home Assistant opens YAML/object editing for this structured value. | Object/YAML; empty | `dishes` |
 
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **Mode after loading** | Inventory booking mode selected whenever the card is loaded. | Dropdown. Default: **No booking active (default) (`none`)**.<br>Choices:<br>No booking active (default) (`none`)<br>Stock in (`add`)<br>Stock out (`remove`)<br>Register (`register`)<br>Correct (`correct`) | Inventory | `inventory_default_action` |
-| **Reset booking mode after inactivity (seconds)** | Seconds before a temporary booking mode returns to the configured start mode; 0 disables it. | Number field (minimum 0, maximum 3600, step 5). Default: **`0`**. | Inventory | `inventory_mode_timeout` |
-| **Sort mode** | Controls how items are sorted: alphabetically, manually via drag-and-drop, by due date, or without additional sorting. | Dropdown. Default: **Alphabetical (A → Z) (`alpha`)**.<br>Choices:<br>Alphabetical (A → Z) (`alpha`)<br>Manual drag-and-drop (`manual`)<br>Sort by due date (ToDo) (`due`)<br>No additional sorting (`none`) | All | `sort_mode` |
-| **To-do filter** | Sets the default filter for To-do items. This filter only applies in To-do mode. | Dropdown. Default: **All (`all`)**.<br>Choices:<br>All (`all`)<br>Today (`today`)<br>Overdue (`overdue`)<br>Overdue incl. today (`overdue_include_today`)<br>Upcoming (`upcoming`)<br>Dated (`dated`)<br>Undated (`undated`) | To-do | `todo_filter` |
-| **Show To-do filter menu** | Shows a filter button in the button row while in To-do mode. Users can temporarily change the filter there or remember it per list in the browser. | Switch. Default: **Off**. | To-do | `show_todo_filter_menu` |
-| **Position of item quantity** | Determines whether quantity is shown at the start ('10× Butter') or at the end ('Butter (10)'). Affects new entries only. | Dropdown. Default: **Quantity at end, e.g. 'Butter (10)' (`end`)**.<br>Choices:<br>Quantity at beginning, e.g. '10x Butter' (`beginning`)<br>Quantity at end, e.g. 'Butter (10)' (`end`) | Shopping, Inventory | `quantity` |
-| **Completed items** | Controls how completed (checked) items are displayed: shown, hidden, or moved to the end. | Dropdown. Default: **Show completed items (`show`)**.<br>Choices:<br>Show completed items (`show`)<br>Hide completed items (`hide`)<br>Show completed items at the end of the category (`end`) | All | `acknowledged` |
-| **Ask for confirmation when deleting items** | Enables a confirmation dialog when deleting items to prevent accidental deletions. | Switch. Default: **On**. | All | `acknowledge_deletion` |
-| **Show Plus / Minus Buttons (Only in 'Shopping List' mode)** | Shows the Plus / Minus Buttons to increase / decrease the quantity. (Not available in 'To-Do List' mode). | Switch. Default: **On**. | Shopping, Inventory | `show_plus_minus` |
-| **Show quantity 1** | Also display quantity '1'. If disabled, quantity 1 is omitted for new items. | Switch. Default: **Off**. | Shopping, Inventory | `show_quantity_one` |
-| **Allow filtering items** | Allows filtering of the items in the list via the input field. | Switch. Default: **Off**. | All | `allow_filter` |
-| **Allow suggestions** | Shows suggestions below the input field when the entered text matches an item assigned to a category. Clicking a suggestion adds it to the list. Alternatively, you can navigate through the suggestions using the arrow keys and confirm with Enter. | Switch. Default: **Off**. | All | `allow_suggestions` |
-| **Show done (hidden) items in search results** | When filtering items in the list, this option ensures that completed (and hidden) items are also included in the search results. | Switch. Default: **On**. | All | `show_done_hidden_items_in_search` |
-| **Capitalize first letter of items** | If enabled, the first letter in the input field will be automatically capitalized. | Switch. Default: **Off**. | All | `capitalize_first_letter` |
-| **Show descriptions** | Shows the item description below the item name, if the selected To-do list supports descriptions. | Switch. Default: **Off**. | All | `show_descriptions` |
-| **Group EAN variants** | Inventory mode only: Visually combines separately stored EAN and manual stock variants with the same name and category. The card switch can temporarily change the view. | Switch. Default: **On**. | Inventory | `inventory_group_variants` |
-| **Show product details in the inventory list** | Show EAN product details as a second row in inventory lists. | Switch. Default: **On**. | Inventory | `inventory_show_product_details` |
-| **Show minimum-stock status in categories** | Show the count of displayed items/groups below their effective minimum in each category. | Switch. Default: **On**. | Inventory | `inventory_show_category_minimum_status` |
-| **To-do warning thresholds** | Warning lead times in minutes for recurring and date-only tasks. | Expandable subsection inside Items. | To-do | — |
-| **Warning threshold for intervals in months** | Warning threshold for intervals in months, defined in minutes (Default: 1440 = 24 hours) | Number field (minimum 1, maximum 300000, step 1). Default: **`1440`**. | To-do | `todo_yellow_m` |
-| **Warning threshold for intervals in days** | Warning threshold for intervals in days, defined in minutes (Default: 120 = 2 hours) | Number field (minimum 1, maximum 300000, step 1). Default: **`120`**. | To-do | `todo_yellow_d` |
-| **Warning threshold for intervals in hours** | Warning threshold for intervals in hours, defined in minutes (Default: 10) | Number field (minimum 1, maximum 300000, step 1). Default: **`10`**. | To-do | `todo_yellow_h` |
-| **Warning threshold for due dates without time** | Warning threshold for due dates without time, defined in minutes (Default: 120 = 2 hours) | Number field (minimum 1, maximum 300000, step 1). Default: **`120`**. | To-do | `todo_yellow_s` |
+See [Dishes](Dishes) for examples.
 
 </details>
 
 <details>
-<summary><strong>EAN Scanner</strong> — EAN lookup sources, product display, scanner routing, the product database and EAN script output.</summary>
+<summary><strong>To-do</strong> — Due information, filters, actions, and warning thresholds.</summary>
 
-EAN lookup sources, product display, scanner routing, the product database and EAN script output.
+| Setting | Description | Control/default | YAML key |
+| --- | --- | --- | --- |
+| **Show next due date** | Shows the nearest future due date below the title. | Switch; On | `show_title_info` |
+| **Show next-due icon** | Adds a calendar icon to title information. | Switch; On | `show_title_info_icon` |
+| **Show title warning** | Shows an exclamation mark when a category contains a due item. | Switch; On | `show_title_exclamation_mark` |
+| **To-do filter** | Default date filter. | `all`, `today`, `overdue`, `overdue_include_today`, `upcoming`, `dated`, `undated`; `all` | `todo_filter` |
+| **Show filter menu** | Adds a temporary or browser-persistent filter menu to the card. | Switch; Off | `show_todo_filter_menu` |
+| **Show next category due date** | Shows next due information below category headings. | Switch; On | `show_cat_next_due` |
+| **Large category due icon** | Enlarges the category due icon. | Switch; On | `cat_double_sized_icon` |
+| **Show category warning** | Marks categories containing due items. | Switch; On | `show_cat_exclamation_mark` |
+| **Default action** | Action preselected in the menu and used for direct execution. | `remove`, `next`, `now`, `edit`, `delete`, `done`; `done` | `todo_default_action` |
+| **Action checkbox behavior** | Maps menu/default action to click and long press. | `menu`, `click_menu_long_default`, `click_default_long_menu`; `menu` | `todo_action_behavior` |
+| **Monthly warning** | Warning lead time in minutes for monthly intervals. | Number in **Warning thresholds**; `1440` | `todo_yellow_m` |
+| **Daily warning** | Warning lead time for daily intervals. | Number; `120` | `todo_yellow_d` |
+| **Hourly warning** | Warning lead time for hourly intervals. | Number; `10` | `todo_yellow_h` |
+| **Date-only warning** | Warning lead time for due dates without a time. | Number; `120` | `todo_yellow_s` |
 
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **Path to the text file with the local EAN list** | Example: /local/ean.txt, if the file is located in the www folder. Each line must contain an entry in the format 'EAN Name', e.g. '1234567890123 Test Item'. Supports EAN formats EAN-8, UPC (12), EAN-13, and GS1-14. | Text field. Default: **empty**. | Shopping, Inventory | `ean_file` |
-| **Show brand from EAN data** | Append the EAN brand unless it already occurs in the product name. | Switch. Default: **Off**. | Shopping, Inventory | `show_ean_brand` |
-| **Show product quantity from EAN data** | Append the package quantity from EAN product data. | Switch. Default: **Off**. | Shopping, Inventory | `show_ean_quantity` |
-| **Create chips for scanned products** | Creates a local chip after adding a product recognized by EAN, provided that local chip creation is enabled globally. This applies to Bluetooth scanners, the camera, and manually entered EANs. | Switch. Default: **Off**. | Shopping, Inventory | `ean_create_chip` |
-| **Enable removal mode by long press** | Hold the Add button for one second to activate removal mode. EAN scans then reduce the quantity of a matching item or remove it from the list. A normal click on the button or reloading the page ends the mode. The Add button must be visible. | Switch. Default: **Off**. | Shopping, Inventory | `ean_remove_mode` |
-| **Use EAN database in search suggestions** | Adds unique product names from the EAN database to the normal search suggestions. Products can also be found by their EAN. Multiple EANs with the same product name are suggested only once. | Switch. Default: **Off**. | Shopping, Inventory | `ean_database_suggestions` |
-| **Show EAN icon for assigned items** | Show a barcode badge for names that match saved EAN products. | Switch. Default: **Off**. | Shopping, Inventory | `show_ean_database_badge` |
-| **Run EAN script** | Calls the selected Home Assistant script with the status and product data when an EAN event occurs. | Switch. Default: **Off**. | Shopping, Inventory | `ean_script_enabled` |
-| **EAN script** | Home Assistant script called for EAN workflow events. | Entity selector. Default: **empty**. | Shopping, Inventory | `ean_script_entity` |
-| **Bluetooth MAC address of the EAN scanner** | MAC address of the Bluetooth scanner whose events this card processes. Example: AA:FC:87:59:04:38. | Text field. Default: **empty**. | Shopping, Inventory | `ean_scanner_mac` |
-| **To-do list used as EAN database** | Optional to-do list reserved exclusively for this feature. It stores learned EAN products and categories permanently across devices. Do not use this list for other entries. The standard Shopping List is unsuitable because it does not support descriptions. To disable the feature, remove the selected list from the configuration. | Entity selector. Default: **empty**. | Shopping, Inventory | `ean_database_entity` |
-
-</details>
-
-<details>
-<summary><strong>Sync / Transfer</strong> — List-change script output and the persistent ISL transfer queue between cards.</summary>
-
-List-change script output and the persistent ISL transfer queue between cards.
-
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **Send list changes to a script** | Enable structured list-change script calls. | Switch. Default: **Off**. | All | `list_script_enabled` |
-| **List changes script** | Home Assistant script called for successful list changes. | Entity selector. Default: **empty**. | All | `list_script_entity` |
-| **ISL transfer mode** | Controls whether this card sends resolved EAN scans through a shared ISL transfer list, receives scans for its own shopping list, or does both. Default: Disabled. | Dropdown. Default: **Disabled (default) (`disabled`)**.<br>Choices:<br>Disabled (default) (`disabled`)<br>Send scans (`send`)<br>Receive scans (`receive`)<br>Send and receive scans (`send_receive`) | Shopping, Inventory | `ean_transfer_mode` |
-| **ISL transfer list** | Separate to-do list reserved exclusively as the persistent ISL transfer queue. It must not also be a shopping list or EAN database and must support descriptions. | Entity selector. Default: **empty**. | Shopping, Inventory | `ean_transfer_entity` |
-| **Target shopping list** | Used only by Send scans and Send and receive scans. This setting is ignored in the other modes. | Entity selector. Default: **empty**. | Shopping, Inventory | `ean_transfer_target_entity` |
-| **Scan actions to transfer** | Controls whether add scans, removal scans, or both are transferred to the target shopping list. Database fill mode always remains local. Default: Add and remove. | Dropdown. Default: **Add and remove (default) (`both`)**.<br>Choices:<br>Add only (`add`)<br>Remove only (`remove`)<br>Add and remove (default) (`both`) | Shopping, Inventory | `ean_transfer_actions` |
-| **Default removal behavior** | 1:1 transfers every quantity actually removed. Minimum stock transfers only when the remaining stock reaches or falls below the threshold. Product values in the EAN database override this default. Default: 1:1. | Dropdown. Default: **Transfer 1:1 (default) (`one_to_one`)**.<br>Choices:<br>Transfer 1:1 (default) (`one_to_one`)<br>Minimum stock (`minimum`)<br>No automatic transfer (`off`) | Shopping, Inventory | `ean_transfer_remove_behavior` |
-| **Default minimum stock** | Optional card default for Minimum stock mode. Without a value, products without their own minimum do not transfer automatically. | Number field (minimum 0, step 1). Default: **empty**. | Shopping, Inventory | `ean_transfer_default_minimum_stock` |
-| **Items without an EAN assignment** | Controls removals for inventory variants without an EAN. Use minimum stock takes the manual variant value or falls back to the card default. This applies only while removal transfers are enabled. Default: Do not transfer. | Dropdown. Default: **Do not transfer (default) (`off`)**.<br>Choices:<br>Transfer 1:1 (`one_to_one`)<br>Use minimum stock (`minimum`)<br>Always ask (`ask`)<br>Do not transfer (default) (`off`) | Shopping, Inventory | `ean_transfer_non_ean` |
-| **Always transfer grouped items by name** | When enabled, removals from grouped inventory items are transferred using only the shared item name and category. The selected variant's EAN, brand, package quantity and image are not sent to the target list. Default: Off. | Switch. Default: **Off**. | Shopping, Inventory | `ean_transfer_grouped_as_name` |
+Default-action values mean: remove due date, set next due date, set next from now, edit, delete, or toggle completed. A long press takes about 0.6 seconds. If a direct action is unavailable, the menu opens instead. The configured action is also preselected when the menu opens; an unavailable action uses an available menu fallback. See [To-do Mode](To-do-Mode#action-checkbox-and-default-action).
 
 </details>
 
 <details>
-<summary><strong>Chips</strong> — Quick-add sources, placement, behavior, colors and filtering.</summary>
+<summary><strong>Inventory</strong> — Booking modes, timeout, variants, details, minimum status, and marking.</summary>
 
-Quick-add sources, placement, behavior, colors and filtering.
+| Setting | Description | Control/default | YAML key |
+| --- | --- | --- | --- |
+| **Mode after loading** | Mode restored when the card or dashboard view loads. | `none`, `add`, `remove`, `register`, `correct`; `none` | `inventory_default_action` |
+| **Reset after inactivity** | Returns a temporary mode to the start mode after this many seconds; `0` disables reset. | Number 0–3600; `0` | `inventory_mode_timeout` |
+| **Group EAN variants** | Combines variants with the same name and category into one displayed row. | Switch; On | `inventory_group_variants` |
+| **Show product details** | Shows original name, brand, package quantity, and full EAN. | Switch; On | `inventory_show_product_details` |
+| **Show category minimum status** | Shows how many displayed rows/groups are below their effective minimum. | Switch; On | `inventory_show_category_minimum_status` |
+| **Above minimum** | Optional green row marking. | `none`, `green`; `none` | `inventory_mark_above_minimum` |
+| **At minimum** | Marking when stock equals minimum. | `none`, `orange`, `red`, `green`; `none` | `inventory_mark_at_minimum` |
+| **Below minimum** | Marking when stock is below minimum. | `orange`, `red`, `none`; `orange` | `inventory_mark_below_minimum` |
+| **Stock 0** | Zero-stock marking; it has priority. | `red`, `none`; `red` | `inventory_mark_zero` |
 
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **Allow local chips** | Local chips are stored only in the browser and are not synced to other devices. They will be lost when the browser cache is cleared. | Switch. Default: **On**. | All | `local_chips` |
-| **Chip position** | Controls where chips are displayed (auto: bottom on phones, right on desktop/tablet, or use fixed positions). | Dropdown. Default: **Automatic Right / Bottom (depends on screen size) (`auto`)**.<br>Choices:<br>Automatic Right / Bottom (depends on screen size) (`auto`)<br>Automatic Panel / Bottom (depends on screen size) (`auto_panel`)<br>Always at bottom (`bottom`)<br>Always at right (`right`)<br>Right, multi-column (panel mode only) (`full`)<br>No chips (hide chips) (`none`) | All | `chips_position` |
-| **Chip width - Only for '(Auto) Panel Mode'** | Width of the chip container in pixels. Only applies when '(Auto) Panel Mode' is selected. | Number field (minimum 100, maximum 800, step 10). Default: **`300`**. | All | `chips_width` |
-| **Chip click behavior** | Determines whether chips add items on single-click or double-click. Repeated clicks increase quantity by 1. | Dropdown. Default: **Click (`single`)**.<br>Choices:<br>Click (`single`)<br>Double-click (`dblclick`) | All | `chip_click` |
-| **Combine chips** | Determines how global, standard and browser chips are combined and displayed. | Dropdown. Default: **Combine standard and browser chips (default) (`combined`)**.<br>Choices:<br>Combine standard and browser chips (default) (`combined`)<br>Standard chips first, then browser chips (`standard_first`)<br>Browser chips first, then standard chips (`browser_first`)<br>Global chips only (from text file) (`global_only`)<br>All chips combined (global, standard, browser) (`global_combined`) | All | `chip_merge` |
-| **Generate chips from categorie items** | Automatically generates chips based on items assigned to a category. Each category is displayed as a collapsible chip, provided the category contains at least one item. | Switch. Default: **Off**. | All | `show_category_chips` |
-| **Show 'Add all' chip** | Shows an 'All' chip inside expanded category chips. It opens a selection dialog so all or selected category items can be added at once. | Switch. Default: **Off**. | All | `show_category_add_all` |
-| **Default chips (comma or semicolon separated)** | Defines default chips, e.g. 'Milk,Eggs,Bread'. | Text field. Default: **empty**. | All | `chips` |
-| **Highlight words** | List of words that should be highlighted in chips (by background). Enter as comma- or semicolon-separated list, e.g. 'Butter,Bananas,Flour'. | Text field. Default: **empty**. | All | `highlight_words` |
-| **Use category colors** | If a chip is assigned as an 'item' to a category and that category has a color defined, the chip will be displayed in the category's color. The order of color priority is: Highlight > Category > Global > Standard > Browser. | Switch. Default: **On**. | All | `chips_with_cat_color` |
-| **Allow filtering chips** | Allows filtering of chips via the input field. | Switch. Default: **Off**. | All | `allow_filter_chips` |
-| **Path to the text file with the global chips** | Example: /local/chips.txt if the file is located in the www folder. One chip per line is required. | Text field. Default: **empty**. | All | `chip_file` |
+The four marking settings are inside **Stock marking**. See [Inventory Mode](Inventory-Mode) for booking, variants, group minimums, transfers, and undo.
 
 </details>
 
 <details>
-<summary><strong>Categories</strong> — Local, global and dynamic category sources, assignment, headers and merge order.</summary>
+<summary><strong>Items</strong> — Shared sorting, quantity, completion, search, and description settings.</summary>
 
-Local, global and dynamic category sources, assignment, headers and merge order.
-
-| Setting | Description | Control and choices | Mode(s) | YAML key |
+| Setting | Description | Control/default | Mode(s) | YAML key |
 | --- | --- | --- | --- | --- |
-| **Categories** | Categories allow you to automatically group items. Each category starts with - name: <CategoryName> and contains a list of keywords under items. Example: - name: Fruits items: - Strawberries - Plums - Pears - Bananas. Optionally, each category can have an icon (e.g., mdi:apple) and a background color bgcolor (e.g., #247645). Any item that matches one of the keywords will be automatically assigned to this category. When creating a new card, a default template is added for reference. | YAML/object editor. Default: **empty**. | All | `categories` |
-| **Show Category PopUp** | If this option is enabled, a pop-up will appear when adding a new item, allowing you to select a category for the item. | Switch. Default: **On**. | All | `show_cat_popup` |
-| **Show item count in categories** | If enabled, the number of items in each category is displayed next to the category name. In Inventory mode, each displayed variant or group counts once. In To-do mode, the count is inverted; the number before '/' contains only entries that are not yet due. (Example: 3/5 means that 3 of 5 entries are not yet due.) | Switch. Default: **On**. | All | `show_cat_count` |
-| **Hide item count when all items are done** | If this option is enabled, the item count will be hidden for categories where all items are marked as completed. | Switch. Default: **Off**. | All | `hide_cat_count_all_done` |
-| **Show next due in category** | If this option is enabled, the next due date will be displayed under the category name in To-Do mode. This way, you can see at a glance when the next item in this category is due. | Switch. Default: **On**. | To-do | `show_cat_next_due` |
-| **Show bigger Icon** | If the next due date is displayed, this option allows enlarging the icon so that it fits better visually. | Switch. Default: **On**. | To-do | `cat_double_sized_icon` |
-| **Show an exclamation mark for due items** | Shows an exclamation mark in the category while in To-Do mode if there are due items in that category. | Switch. Default: **On**. | To-do | `show_cat_exclamation_mark` |
-| **Allow dynamic Categories** | Dynamic categories make it possible to assign items to categories that are not predefined, even from outside the card (e.g. through automations in the format: ‘@Category@ Item’). Additionally, new categories can be created when adding items through the card. These categories remain available until the last item in the category has been removed. | Switch. Default: **Off**. | All | `allow_dynamic_categories` |
-| **Category display** | Show category headings, hide them while retaining category order, or globally sort the list. | Dropdown. Default: **Grouped with headers (default) (`grouped`)**.<br>Choices:<br>Grouped with headers (default) (`grouped`)<br>Hide headers – preserve category order (`hidden_category_order`)<br>Hide headers – sort the complete list (`hidden_global_order`) | All | `category_display` |
-| **Category merge mode** | Select and order local, global and dynamic category sources. | Dropdown. Default: **[1] Only Local Categories (`local_only`)**. See the complete choice list below. | All | `category_merge_mode` |
-| **Path to the text file with the global categories** | Example: /local/categories.txt if the file is located in the www folder. For file format, refer to the documentation. | Text field. Default: **empty**. | All | `category_file` |
+| **Sort mode** | Alphabetical, drag-and-drop, due-date, or entity order. | `alpha`, `manual`, `due`, `none`; `alpha` | All | `sort_mode` |
+| **Quantity position** | Writes new quantities before or after names. | `beginning`, `end`; `end` | Shopping, Inventory | `quantity` |
+| **Show quantity box** | Shows quantity in the input row. | Switch; On | Shopping, Inventory | `show_quantity_box` |
+| **Show plus/minus** | Adds row controls for quantity or stock. | Switch; On | Shopping, Inventory | `show_plus_minus` |
+| **Completed items** | Shows, hides, or moves completed rows to the category end. | `show`, `hide`, `end`; `show` | Shopping, To-do | `acknowledged` |
+| **Confirm deletion** | Confirms item deletion; To-do uses its action dialog. | Switch; On | Shopping, Inventory | `acknowledge_deletion` |
+| **Show Clear completed** | Shows bulk removal; Inventory always protects its hidden stock records. | Switch; On | Shopping, To-do | `show_clear_button` |
+| **Allow filtering** | Filters displayed rows through input. | Switch; Off | All | `allow_filter` |
+| **Show suggestions** | Suggests category items and, when enabled separately, EAN database products/EANs. | Switch; Off | All | `allow_suggestions` |
+| **Include completed/hidden in search** | Extends Shopping/To-do results; Inventory uses its own hidden filter. | Switch; On | Shopping, To-do | `show_done_hidden_items_in_search` |
+| **Capitalize first letter** | Capitalizes the first input character. | Switch; Off | All | `capitalize_first_letter` |
+| **Show descriptions** | Shows supported descriptions; Inventory reserves them for metadata. | Switch; Off | Shopping, To-do | `show_descriptions` |
+
+</details>
 
 <details>
-<summary>Category merge mode choices</summary>
+<summary><strong>EAN Scanner</strong> — Name formatting, database suggestions, scripts, scanner routing, and sources.</summary>
 
-| Visible choice | YAML value |
-| --- | --- |
-| [1] Only Local Categories (default) | `local_only` |
-| [1] Only Local Categories (sorted) | `local_only_sorted` |
-| [1] Only Global Categories (from file) | `global_only` |
-| [1] Only Global Categories (sorted) | `global_only_sorted` |
-| [1] Only Dynamic Categories | `dynamic_only` |
-| [1] Only Dynamic Categories (sorted) | `dynamic_only_sorted` |
-| [2] Local → Global | `local_global` |
-| [2] Local → Global (sorted) | `local_global_sorted` |
-| [2] Local + Global (fully sorted) | `local_global_sorted_total` |
-| [2] Local → Dynamic | `local_dynamic` |
-| [2] Local → Dynamic (sorted) | `local_dynamic_sorted` |
-| [2] Local + Dynamic (fully sorted) | `local_dynamic_sorted_total` |
-| [2] Global → Dynamic | `global_dynamic` |
-| [2] Global → Dynamic (sorted) | `global_dynamic_sorted` |
-| [2] Global + Dynamic (fully sorted) | `global_dynamic_sorted_total` |
-| [2] Global → Local | `global_local` |
-| [2] Global → Local (sorted) | `global_local_sorted` |
-| [2] Global + Local (fully sorted) | `global_local_sorted_total` |
-| [2] Dynamic → Local | `dynamic_local` |
-| [2] Dynamic → Local (sorted) | `dynamic_local_sorted` |
-| [2] Dynamic + Local (fully sorted) | `dynamic_local_sorted_total` |
-| [2] Dynamic → Global | `dynamic_global` |
-| [2] Dynamic → Global (sorted) | `dynamic_global_sorted` |
-| [2] Dynamic + Global (fully sorted) | `dynamic_global_sorted_total` |
-| [3] Local → Global → Dynamic | `local_global_dynamic` |
-| [3] Local → Global → Dynamic (sorted) | `local_global_dynamic_sorted` |
-| [3] Local + Global + Dynamic (fully sorted) | `local_global_dynamic_sorted_total` |
-| [3] Local → Dynamic → Global | `local_dynamic_global` |
-| [3] Local → Dynamic → Global (sorted) | `local_dynamic_global_sorted` |
-| [3] Local + Dynamic + Global (fully sorted) | `local_dynamic_global_sorted_total` |
-| [3] Global → Local → Dynamic | `global_local_dynamic` |
-| [3] Global → Local → Dynamic (sorted) | `global_local_dynamic_sorted` |
-| [3] Global + Local + Dynamic (fully sorted) | `global_local_dynamic_sorted_total` |
-| [3] Global → Dynamic → Local | `global_dynamic_local` |
-| [3] Global → Dynamic → Local (sorted) | `global_dynamic_local_sorted` |
-| [3] Global + Dynamic + Local (fully sorted) | `global_dynamic_local_sorted_total` |
-| [3] Dynamic → Local → Global | `dynamic_local_global` |
-| [3] Dynamic → Local → Global (sorted) | `dynamic_local_global_sorted` |
-| [3] Dynamic + Local + Global (fully sorted) | `dynamic_local_global_sorted_total` |
-| [3] Dynamic → Global → Local | `dynamic_global_local` |
-| [3] Dynamic → Global → Local (sorted) | `dynamic_global_local_sorted` |
-| [3] Dynamic + Global + Local (fully sorted) | `dynamic_global_local_sorted_total` |
+Manual and camera EAN recognition works without the device switch. Only incoming Bluetooth/Home Assistant scanner events must also be enabled in [Admin Options](Admin-Options) on the processing device.
+
+| Setting | Description | Control/default | YAML key |
+| --- | --- | --- | --- |
+| **Append brand** | Adds the separate brand unless already present in the product name. | Switch; Off | `show_ean_brand` |
+| **Append product quantity** | Adds package quantity to the generated name. | Switch; Off | `show_ean_quantity` |
+| **Create EAN chips** | Creates a local chip after recognized scanner, camera, or manual EAN input when local chips are enabled. | Switch; Off | `ean_create_chip` |
+| **EAN database suggestions** | Adds products and EAN matching; **Show suggestions** must also be enabled. | Switch; Off | `ean_database_suggestions` |
+| **Show EAN icon** | Shows a barcode badge that opens matching records. | Switch; Off | `show_ean_database_badge` |
+| **Run EAN script** | Sends EAN events and product data to a script. | Switch; Off | `ean_script_enabled` |
+| **EAN script** | Receiving script; see [EAN Script Output](EAN-Script-Output). | Script entity; empty | `ean_script_entity` |
+| **Scanner MAC** | Limits incoming events to one Bluetooth scanner. | Text; empty | `ean_scanner_mac` |
+| **EAN database** | Dedicated To-do entity supporting descriptions; do not use the visible list. | To-do entity; empty | `ean_database_entity` |
+| **Local EAN file** | Optional `/local/...` file with `EAN Name` lines. | Text; empty | `ean_file` |
+
+These controls apply to Shopping and Inventory modes.
+
+</details>
+
+<details>
+<summary><strong>Sync / Transfer</strong> — List script and persistent transfers between cards.</summary>
+
+ISL transfer uses a separate To-do entity as a durable queue. The destination card processes entries when open. Select controls in this section use fixed dropdowns to keep it compact.
+
+| Setting | Description | Control/default | Mode(s) | YAML key |
+| --- | --- | --- | --- | --- |
+| **Send list changes to script** | Reports successful changes made through this card. | Switch; Off | All | `list_script_enabled` |
+| **List changes script** | Receives structured data; see [List Script Output](List-Script-Output). | Script entity; empty | All | `list_script_entity` |
+| **Transfer mode** | Disables, sends, receives, or does both. | `disabled`, `send`, `receive`, `send_receive`; `disabled` | Shopping, Inventory | `ean_transfer_mode` |
+| **Transfer list** | Dedicated To-do entity used only as queue. | To-do entity; empty | Shopping, Inventory | `ean_transfer_entity` |
+| **Target list** | Destination used while sending. | To-do entity; empty | Shopping, Inventory | `ean_transfer_target_entity` |
+| **Actions to transfer** | Additions, removals, or both. | `add`, `remove`, `both`; `both` | Shopping, Inventory | `ean_transfer_actions` |
+| **Removal behavior** | 1:1, minimum-stock, or no automatic removal transfer. | `one_to_one`, `minimum`, `off`; `one_to_one` | Shopping, Inventory | `ean_transfer_remove_behavior` |
+| **Default minimum** | Card fallback for items without their own minimum. | Number ≥0; empty | Shopping, Inventory | `ean_transfer_default_minimum_stock` |
+| **Items without EAN** | 1:1, minimum, ask, or no transfer. | `one_to_one`, `minimum`, `ask`, `off`; `off` | Inventory | `ean_transfer_non_ean` |
+| **Transfer grouped by name** | Sends group name/category without selected EAN metadata. | Switch; Off | Inventory | `ean_transfer_grouped_as_name` |
+
+See [ISL Transfer](EAN-Transfer).
+
+</details>
+
+<details>
+<summary><strong>Chips</strong> — Quick-add sources, placement, behavior, and filtering.</summary>
+
+| Setting | Description | Control/default | YAML key |
+| --- | --- | --- | --- |
+| **Allow local chips** | Stores locally created chips in this browser. | Switch; On | `local_chips` |
+| **Position** | Automatic/fixed placement, panel columns, or hidden. | `auto`, `auto_panel`, `bottom`, `right`, `full`, `none`; `auto` | `chips_position` |
+| **Width** | Pixel width for automatic panel mode. | 100–800; `300` | `chips_width` |
+| **Click behavior** | Add on click or double-click. | `single`, `dblclick`; `single` | `chip_click` |
+| **Combine chips** | Source combination and priority. | `combined`, `standard_first`, `browser_first`, `global_only`, `global_combined`; `combined` | `chip_merge` |
+| **Category chips** | Generates expandable chips from category items. | Switch; Off | `show_category_chips` |
+| **Add all in category chip** | Opens a selection dialog for category items. | Switch; Off | `show_category_add_all` |
+| **Standard chips** | Comma/semicolon-separated names. | Text; empty | `chips` |
+| **Highlight words** | Chips receiving the highlight color. | Text; empty | `highlight_words` |
+| **Use category colors** | Priority: highlight, category, global, standard, browser. | Switch; On | `chips_with_cat_color` |
+| **Filter chips** | Filters chips while typing. | Switch; Off | `allow_filter_chips` |
+| **Global chip file** | `/local/...` file, one chip per line. | Text; empty | `chip_file` |
+
+Colors are in **Color settings**.
+
+</details>
+
+<details>
+<summary><strong>Categories</strong> — Sources, assignment, headings, and merge order.</summary>
+
+| Setting | Description | Control/default | YAML key |
+| --- | --- | --- | --- |
+| **Categories** | Local names, items, icons, and colors. | Object/YAML; empty | `categories` |
+| **Show category popup** | Requests a category for new items; otherwise unknown items go to General. Known category/EAN assignments remain active. | Switch; On | `show_cat_popup` |
+| **Show category count** | Inventory counts each displayed variant/group once. | Switch; On | `show_cat_count` |
+| **Hide completed category count** | Shopping/To-do only; Inventory ignores it. | Switch; Off | `hide_cat_count_all_done` |
+| **Dynamic categories** | Accepts categories absent from static configuration. | Switch; Off | `allow_dynamic_categories` |
+| **Category display** | Grouped headings, hidden headings with category order, or hidden headings with global sorting. Assignment remains active. | `grouped`, `hidden_category_order`, `hidden_global_order`; `grouped` | `category_display` |
+| **Merge mode** | Source selection, priority, and sorting. | Dropdown; `local_only` | `category_merge_mode` |
+| **Global category file** | Path such as `/local/categories.txt`. | Text; empty | `category_file` |
+
+<details>
+<summary>Category merge values</summary>
+
+- One source: `local_only`, `global_only`, or `dynamic_only`, optionally `_sorted`.
+- Two sources: every order of two sources, such as `local_global` or `dynamic_local`.
+- Three sources: every order of `local`, `global`, and `dynamic`.
+- Multi-source values also provide `_sorted` (within sources) and `_sorted_total` (complete result).
+
+The dropdown spells out each order. See [Categories](Categories#category-sources-and-merge-order).
 
 </details>
 
 </details>
 
 <details>
-<summary><strong>Dishes</strong> — Reusable groups of shopping items.</summary>
+<summary><strong>Font sizes</strong> — Title, category, row, and chip text.</summary>
 
-Reusable groups of shopping items.
-
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **Confirm dishes before adding** | When enabled, clicking a dish opens a selection dialog. When disabled, all dish items are added immediately. | Switch. Default: **On**. | Shopping | `dishes_confirm_add` |
-| **Dishes** | With dishes you can add multiple items at once. Each dish starts with - name: <Dish> and contains a list of items under 'items'. Example: - name: McDonalds items: - Cheeseburger - BigMac (2) - Fries - Hamburger (4). Each dish can optionally have a background color (bgcolor, e.g. #247645). For more information about the structure, please check the documentation. | YAML/object editor. Default: **empty**. | Shopping | `dishes` |
-
-</details>
-
-<details>
-<summary><strong>Font sizes</strong> — Text sizes for the title, category headings, list rows and chips.</summary>
-
-Text sizes for the title, category headings, list rows and chips.
-
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **Title font size (px)** | Sets the font size for the title. Default: 16px. | Number field (minimum 8, maximum 30, step 1). Default: **`16`**. | All | `title_font_size` |
-| **Category font size (px)** | Sets the font size for categories in the list. Default: 16px. | Number field (minimum 8, maximum 30, step 1). Default: **`16`**. | All | `cat_font_size` |
-| **List item font size (px)** | Sets the font size for items in the list. Default: 14px. | Number field (minimum 8, maximum 30, step 1). Default: **`14`**. | All | `list_font_size` |
-| **Chip font size (px)** | Sets the font size for the quick-selection chips. Default: 12px. | Number field (minimum 8, maximum 30, step 1). Default: **`12`**. | All | `chip_font_size` |
+| Setting | Range/default | YAML key |
+| --- | --- | --- |
+| Title | 8–30; `16` | `title_font_size` |
+| Category | 8–30; `16` | `cat_font_size` |
+| List rows | 8–30; `14` | `list_font_size` |
+| Chips | 8–30; `12` | `chip_font_size` |
 
 </details>
 
 <details>
-<summary><strong>Color settings</strong> — Inventory stock highlighting, chip colors, word highlighting and custom CSS.</summary>
+<summary><strong>Color settings</strong> — Chip color pickers, expert CSS overrides, and custom CSS.</summary>
 
-Inventory stock highlighting, chip colors, word highlighting and custom CSS.
+**Chip colors** provides Home Assistant/browser color pickers:
 
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **Inventory stock marking** | Select the row color for stock above, equal to, or below its effective minimum and for stock zero. | Expandable subsection inside Color settings. | Inventory | — |
-| **Above minimum stock** | Inventory row color when stock is above an effective minimum. | Dropdown. Default: **No highlighting (`none`)**.<br>Choices:<br>No highlighting (`none`)<br>Green (`green`) | Inventory | `inventory_mark_above_minimum` |
-| **Equal to minimum stock** | Inventory row color when stock equals an effective minimum. | Dropdown. Default: **No highlighting (`none`)**.<br>Choices:<br>No highlighting (`none`)<br>Orange (`orange`)<br>Red (`red`)<br>Green (`green`) | Inventory | `inventory_mark_at_minimum` |
-| **Below minimum stock** | Inventory row color when stock is below an effective minimum. | Dropdown. Default: **Orange (`orange`)**.<br>Choices:<br>Orange (`orange`)<br>Red (`red`)<br>No highlighting (`none`) | Inventory | `inventory_mark_below_minimum` |
-| **Stock 0** | Inventory row color at stock zero; this takes priority. | Dropdown. Default: **Red (`red`)**.<br>Choices:<br>Red (`red`)<br>No highlighting (`none`) | Inventory | `inventory_mark_zero` |
-| **Color of local (browser) chips** | Hex or rgba color code for local (browser) chips, e.g. '#2196f3' or 'rgba(100,100,100,0.3)'. | Text field. Default: **`rgba(100,100,100,0.3)`**. | All | `chip_color` |
-| **Color of standard chips** | Hex or rgba color code for standard chips, e.g. '#2196f3' or 'rgba(100,100,255,0.3)'. | Text field. Default: **`rgba(100,100,255,0.3)`**. | All | `chip_color_default` |
-| **Color of global (text file) chips** | Hex or rgba color code for global (text file) chips, e.g. '#2196f3' or 'rgba(100,100,100,0.3)'. | Text field. Default: **`rgba(100,100,100,0.3)`**. | All | `chip_color_global` |
-| **Highlight color** | Hex or rgba color code for highlighted words. Examples: '#D9534F', 'rgba(255,0,0,0.5)', 'red'. | Text field. Default: **`#D9534F`**. | All | `highlight_color` |
-| **Color of dishes chips** | Hex or rgba color code for dishes chips, e.g. '#745E3D' or 'rgba(100,100,255,0.3)'. | Text field. Default: **`#745E3D`**. | All | `chip_color_dish` |
-| **Own CSS Code** | Here you can enter your own CSS code to customize the card. Example: '.card { background: transparent; }'. For multi-line CSS, use the pipe symbol '\\|' on the first line without any additional code. If you prefer to write the CSS in a single line, use double "quotes" before and after the code. Warning: Invalid CSS may cause the card to display incorrectly. | YAML/object editor. Default: **empty**. | All | `own_css` |
+| Picker | Built-in fallback | YAML key |
+| --- | --- | --- |
+| Local browser chips | `rgba(100,100,100,0.3)` | `chip_color_rgb` |
+| Standard chips | `rgba(100,100,255,0.3)` | `chip_color_default_rgb` |
+| Global chips | `rgba(100,100,100,0.3)` | `chip_color_global_rgb` |
+| Dish chips | `#745E3D` | `chip_color_dish_rgb` |
+| Highlighted chips | `#D9534F` | `highlight_color_rgb` |
 
-</details>
+The dialog comes from the browser/operating system. On macOS it may open in grayscale; switch to RGB or another color view if needed.
 
-<details>
-<summary><strong>Export options</strong> — HTML and PDF export plus the connection settings used by interactive HTML exports.</summary>
+**Chip colors → Expert color settings** retains `chip_color`, `chip_color_default`, `chip_color_global`, `chip_color_dish`, and `highlight_color`. These accept CSS colors such as `red`, `#2196f3`, `#6464644D`, `rgb(...)`, `rgba(...)`, and `var(--primary-color)`. A non-empty expert value overrides its matching `*_rgb` picker. Gray text in an empty field is only a hint; leave it empty to use the picker or built-in fallback.
 
-HTML and PDF export plus the connection settings used by interactive HTML exports.
-
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **Show PDF Export button** | Shows the PDF Export button on the bottom. With the PDF-Export function, you can download the current todo list as an PDF file for offline use. | Switch. Default: **Off**. | Shopping | `show_export_button_pdf` |
-| **Show HTML Export button** | Shows the HTML Export button on the bottom. With the HTML-Export function, you can download the current todo list as an HTML file for offline use. | Switch. Default: **Off**. | Shopping | `show_export_button` |
-| **Long-Lived Access Token (for access via export file)** | A long-lived access token for persistent authentication with Home Assistant. It can be created in the user profile under 'Security → Long-Lived Access Tokens'. Warning: Treat this token confidentially as it grants full access to your system. Also note that if HTTP is used instead of HTTPS, the token is transmitted unencrypted and is therefore insecure. | Text field. Default: **empty**. | Shopping | `longlived_token` |
-| **(External) URL of Home Assistant (for access via export file)** | The (external) URL of your Home Assistant installation (e.g. 'https://my-ha.duckdns.org:8123'). This is required if you use the export function to synchronize items later with Home Assistant. If you do not provide a URL here, the URL from which the dashboard was accessed during export will be used. | Text field. Default: **empty**. | Shopping | `external_url` |
+**Custom CSS** (`own_css`) remains below chip colors. Invalid CSS can affect the whole card.
 
 </details>
 
 <details>
-<summary><strong>Notifications</strong> — Manual and automatic Home Assistant notifications.</summary>
+<summary><strong>Export options</strong> — HTML/PDF output and interactive HTML connection settings.</summary>
 
-The section contains three expandable and independently configured channels. The message button sends the complete list through every configured channel for which manual sending is enabled.
+| Setting | Description | Control/default | YAML key |
+| --- | --- | --- | --- |
+| **PDF export** | Downloads the current list as PDF. | Switch; Off | `show_export_button_pdf` |
+| **HTML export** | Downloads an interactive HTML copy. | Switch; Off | `show_export_button` |
+| **Long-lived token** | Lets interactive export reconnect; treat as a password. | Text; empty | `longlived_token` |
+| **External URL** | Home Assistant URL used by export; otherwise current origin. | Text; empty | `external_url` |
 
-### Standard Notify
+These controls apply to Shopping and Inventory. See [Exports and Notifications](Exports-and-Notifications).
 
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **Notify entity** | Home Assistant notify entity, for example a Companion App or Telegram entity. | Entity selector. Default: **empty**. | Shopping, Inventory | `notify_entity` |
-| **Automatic notifications** | Select what is sent after changes made through this card. | Fixed dropdown: **Off**, **Change only**, **Full list**, **Change and full list**. Default: **Off**. | Shopping, Inventory | `notify_change_mode` |
-| **Also notify when completed** | Includes changes that mark an item as completed. | Switch. Default: **Off**. | Shopping, Inventory | `notify_on_done` |
-| **Include when sending manually** | Includes this channel when the message button sends the complete list. | Switch. Default: **On**. | Shopping, Inventory | `notify_include_manual` |
-| **Message format** | Removes formatting for plain-text providers or retains the card's HTML. | Fixed dropdown: **Plain text**, **HTML**. Default: **Plain text**. | Shopping, Inventory | `notify_format` |
-| **Delay (seconds)** | Restarts this channel's countdown after each further change and combines the collected changes. | Number field, 0–300. Default: **0**. | Shopping, Inventory | `notify_delay` |
+</details>
 
-### ntfy
+<details>
+<summary><strong>Notifications</strong> — Standard Notify, ntfy, and email.</summary>
 
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **ntfy Notify entity** | Topic entity created by the Home Assistant ntfy integration. | Entity selector filtered to ntfy. Default: **empty**. | Shopping, Inventory | `ntfy_entity` |
-| **Automatic notifications** | Select what is sent after changes made through this card. | Fixed dropdown: **Off**, **Change only**, **Full list**, **Change and full list**. Default: **Off**. | Shopping, Inventory | `ntfy_change_mode` |
-| **Also notify when completed** | Includes changes that mark an item as completed. | Switch. Default: **Off**. | Shopping, Inventory | `ntfy_on_done` |
-| **Include when sending manually** | Includes ntfy when the message button sends the complete list. | Switch. Default: **On**. | Shopping, Inventory | `ntfy_include_manual` |
-| **Message format** | Sends clean plain text or ntfy-compatible Markdown without raw HTML tags. | Fixed dropdown: **Plain text**, **Markdown**. Default: **Markdown**. | Shopping, Inventory | `ntfy_format` |
-| **Delay (seconds)** | Independent ntfy delay and batching period. | Number field, 0–300. Default: **0**. | Shopping, Inventory | `ntfy_delay` |
+**Show message button** (`show_message_button`, Off) sends the full list through configured channels whose manual option is enabled.
 
-### Email
+| Channel | Entity/service | Automatic mode | Completion | Manual | Format | Delay |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Standard Notify** | `notify_entity` (`notify.*`) | `notify_change_mode`: off/change/full/change and full | `notify_on_done` | `notify_include_manual` | `notify_format`: plain/HTML | `notify_delay` |
+| **ntfy** | `ntfy_entity`, filtered to ntfy integration | `ntfy_change_mode` | `ntfy_on_done` | `ntfy_include_manual` | `ntfy_format`: plain/Markdown | `ntfy_delay` |
+| **Email** | `notify_entity_smtp`, service name without `notify.` | `email_change_mode` | `email_on_done` | `email_include_manual` | Always HTML | `email_delay` |
 
-| Setting | Description | Control and choices | Mode(s) | YAML key |
-| --- | --- | --- | --- | --- |
-| **SMTP notify entry name** | Service name assigned to the SMTP notify platform in `configuration.yaml`, for example `email_notification`; omit `notify.`. | Text field. Default: **empty**. | Shopping, Inventory | `notify_entity_smtp` |
-| **Automatic notifications** | Select what is sent after changes made through this card. | Fixed dropdown: **Off**, **Change only**, **Full list**, **Change and full list**. Default: **Off**. | Shopping, Inventory | `email_change_mode` |
-| **Also notify when completed** | Includes changes that mark an item as completed. | Switch. Default: **Off**. | Shopping, Inventory | `email_on_done` |
-| **Include when sending manually** | Includes email when the message button sends the complete list. | Switch. Default: **On**. | Shopping, Inventory | `email_include_manual` |
-| **Delay (seconds)** | Independent email delay and batching period. Email output is always HTML. | Number field, 0–300. Default: **0**. | Shopping, Inventory | `email_delay` |
+Automatic mode and format controls are fixed dropdowns. Each delay is 0–300 seconds; later changes restart only that channel's countdown and are collected. Defaults are Off for automatic sending, Off for completion events, On for manual inclusion, and `0` delay. Standard Notify defaults to plain text; ntfy defaults to Markdown.
 
-See [Exports and Notifications](Exports-and-Notifications) for setup examples, notification modes, ntfy topics and compatibility with earlier configurations.
+See [Exports and Notifications](Exports-and-Notifications) for setup and compatibility.
 
 </details>
 
 ## Notes
 
-- Settings for another mode can remain in YAML but have no useful effect until that mode is selected.
-- Home Assistant displays `categories`, `dishes`, and `own_css` as YAML/object editors inside the visual editor.
-- `category_merge_mode` has many choices because it represents every source order and sorting strategy. The visible labels explain the selected order; [Categories](Categories#category-sources-and-merge-order) explains the pattern.
+- Settings for another mode may remain in YAML but are ignored until that mode is selected.
+- Home Assistant uses YAML/object editing for `categories`, `dishes`, and `own_css`.
 - Admin Options are runtime tools rather than card configuration. See [Admin Options](Admin-Options).

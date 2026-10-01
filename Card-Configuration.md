@@ -2,16 +2,19 @@
 
 ## Visual editor
 
-Add **Improved Shopping List Card** to a dashboard and open its visual editor. The settings are divided into these sections:
+Add **Improved Shopping List Card** to a dashboard and open its visual editor. The entity selector is followed by these sections:
 
-- **General settings** — entity, mode, title, layout and visible buttons
-- **Items** — sorting, quantities, completed items, filters and inventory behavior
+- **General settings** — mode, title, hint, layout and common visible controls
+- **Shopping list** — quantity-one display, EAN removal mode and dishes
+- **To-do** — title due information, filters, action behavior and warning thresholds
+- **Inventory** — start mode, timeout, grouped variants, product details and stock marking
+- **Items** — shared sorting, quantities, completed items, search and descriptions
 - **EAN Scanner** — lookup sources, scanner, EAN database and EAN script
 - **Sync / Transfer** — list script and persistent transfer queue
 - **Chips** — quick-add buttons and placement
 - **Categories** — category sources, headers and assignment
-- **Dishes** — groups of items that can be added together
-- **Font sizes** and **Color settings**
+- **Font sizes**
+- **Color settings** — visual chip color pickers, expert CSS colors and custom CSS
 - **Export options**
 - **Notifications**
 

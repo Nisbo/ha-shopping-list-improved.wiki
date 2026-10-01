@@ -22,6 +22,33 @@ Add a task from the input field. Open it to edit:
 
 To-do mode deliberately has no quantity selector, plus/minus controls, or exports. The optional **Clear completed** button removes completed tasks when `show_clear_button` is enabled. Product and inventory features do not turn ordinary tasks into product records.
 
+## Action checkbox and default action
+
+The action checkbox beside a task can either open the action menu or execute a configured default action. Configure both settings under **Card editor → To-do**.
+
+`todo_default_action` selects one of the actions also available in the menu:
+
+| Value | Action |
+| --- | --- |
+| `remove` | Remove the due date |
+| `next` | Set the next due date from the previous due date |
+| `now` | Set the next due date from the current time |
+| `edit` | Open the task editor |
+| `delete` | Delete the task |
+| `done` | Toggle the completed status |
+
+The default is `done`. The selected default action is also preselected whenever the normal action menu opens.
+
+`todo_action_behavior` controls how the checkbox reacts:
+
+| Value | Behavior |
+| --- | --- |
+| `menu` | A click opens the action menu. This is the default. |
+| `click_menu_long_default` | A click opens the menu; a long press executes the default action. |
+| `click_default_long_menu` | A click executes the default action; a long press opens the menu. |
+
+A long press takes about 0.6 seconds. If the selected direct action is unavailable for a particular task, the card opens the action menu instead. For example, recurrence actions require the corresponding due date and recurrence data. Inside the menu, an unavailable configured action is not selected; the card falls back to an available menu choice.
+
 ## Due dates and recurrence
 
 A recurring task can repeat in hours, days or months. The editor provides an interval value and unit; no manual marker syntax is required.

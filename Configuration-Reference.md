@@ -1,6 +1,6 @@
 # Configuration Reference
 
-This reference covers **Improved Shopping List Card 3.2.0-BETA-9.6**. It lists the current visual-editor fields and the YAML-only compatibility keys retained for existing cards.
+This reference covers **Improved Shopping List Card 3.2.0-BETA-10.6**. It lists the current visual-editor fields and the YAML-only compatibility keys retained for existing cards.
 
 All options are optional except the practical need for a usable `todo.*` entity. Defaults shown here are the effective card defaults when the key is omitted. Options for another mode are accepted but have no useful effect there.
 
@@ -48,6 +48,8 @@ mode: shopping
 | `sort_mode` | `string` | `alpha` | All | `alpha`, `manual`, `due`, `none` | Controls how items are sorted: alphabetically, manually via drag-and-drop, by due date, or without additional sorting. |
 | `todo_filter` | `string` | `all` | To-do | `all`, `today`, `overdue`, `overdue_include_today`, `upcoming`, `dated`, `undated` | Sets the default filter for To-do items. This filter only applies in To-do mode. |
 | `show_todo_filter_menu` | `boolean` | `false` | To-do | — | Shows a filter button in the button row while in To-do mode. Users can temporarily change the filter there or remember it per list in the browser. |
+| `todo_default_action` | `string` | `done` | To-do | `remove`, `next`, `now`, `edit`, `delete`, `done` | Selects the action preselected in the action menu and used by a configured direct click or long press. If the action cannot be used for an item, direct execution opens the action menu instead. |
+| `todo_action_behavior` | `string` | `menu` | To-do | `menu`, `click_menu_long_default`, `click_default_long_menu` | Controls whether the action checkbox opens the menu or executes the default action on a click or long press. A long press takes about 0.6 seconds. |
 | `quantity` | `string` | `end` | Shopping, Inventory | `beginning`, `end` | Determines whether quantity is shown at the start ('10× Butter') or at the end ('Butter (10)'). Affects new entries only. |
 | `acknowledged` | `string` | `show` | All | `show`, `hide`, `end` | Controls how completed (checked) items are displayed: shown, hidden, or moved to the end. |
 | `acknowledge_deletion` | `boolean` | `true` | All | — | Enables a confirmation dialog when deleting items to prevent accidental deletions. |
@@ -164,12 +166,19 @@ mode: shopping
 
 | YAML key | Type | Default | Mode(s) | Accepted values | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chip_color` | `string` | `rgba(100,100,100,0.3)` | All | — | Hex or rgba color code for local (browser) chips, e.g. '#2196f3' or 'rgba(100,100,100,0.3)'. |
-| `chip_color_default` | `string` | `rgba(100,100,255,0.3)` | All | — | Hex or rgba color code for standard chips, e.g. '#2196f3' or 'rgba(100,100,255,0.3)'. |
-| `chip_color_global` | `string` | `rgba(100,100,100,0.3)` | All | — | Hex or rgba color code for global (text file) chips, e.g. '#2196f3' or 'rgba(100,100,100,0.3)'. |
-| `highlight_color` | `string` | `#D9534F` | All | — | Hex or rgba color code for highlighted words. Examples: '#D9534F', 'rgba(255,0,0,0.5)', 'red'. |
-| `chip_color_dish` | `string` | `#745E3D` | All | — | Hex or rgba color code for dishes chips, e.g. '#745E3D' or 'rgba(100,100,255,0.3)'. |
+| `chip_color_rgb` | `RGB color` | empty | All | Home Assistant color picker | Color of local browser chips. |
+| `chip_color_default_rgb` | `RGB color` | empty | All | Home Assistant color picker | Color of standard chips configured on the card. |
+| `chip_color_global_rgb` | `RGB color` | empty | All | Home Assistant color picker | Color of global chips loaded from a text file. |
+| `chip_color_dish_rgb` | `RGB color` | empty | All | Home Assistant color picker | Color of dish chips. |
+| `highlight_color_rgb` | `RGB color` | empty | All | Home Assistant color picker | Color of highlighted chips. |
+| `chip_color` | `string` | empty; fallback `rgba(100,100,100,0.3)` | All | CSS color | Expert override for local browser chips, for example `red`, `#2196f3`, `rgba(100,100,100,0.3)`, or `var(--primary-color)`. |
+| `chip_color_default` | `string` | empty; fallback `rgba(100,100,255,0.3)` | All | CSS color | Expert override for standard chips. |
+| `chip_color_global` | `string` | empty; fallback `rgba(100,100,100,0.3)` | All | CSS color | Expert override for global chips. |
+| `highlight_color` | `string` | empty; fallback `#D9534F` | All | CSS color | Expert override for highlighted chips. |
+| `chip_color_dish` | `string` | empty; fallback `#745E3D` | All | CSS color | Expert override for dish chips. |
 | `own_css` | `string` | empty | All | valid CSS | Here you can enter your own CSS code to customize the card. Example: '.card { background: transparent; }'. For multi-line CSS, use the pipe symbol '\|' on the first line without any additional code. If you prefer to write the CSS in a single line, use double "quotes" before and after the code. Warning: Invalid CSS may cause the card to display incorrectly. |
+
+The `*_rgb` values are written by the visual color pickers. A non-empty expert value such as `chip_color` takes priority over its matching picker value. Leave the expert field empty to use the picker; when both are empty, the card uses its built-in color.
 
 ## Export
 
