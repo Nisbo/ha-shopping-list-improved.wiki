@@ -54,13 +54,19 @@ Check the selected card mode. To-do mode has no quantities. In Inventory mode, g
 
 Camera access requires a secure browser context. Use Home Assistant through HTTPS or a browser-recognized localhost connection. The Home Assistant Companion App does not remove the browser security requirement for the embedded frontend.
 
+## A long edit dialog cannot be scrolled on a phone
+
+Update to 3.2.0-BETA-9.6 or newer. Edit dialogs constrain their height to the visible screen and keep touch and wheel scrolling inside the dialog. In landscape orientation, reaching the top or bottom of the dialog no longer passes the gesture to the dashboard behind it.
+
 ## External text files do not load
 
 Use the URL visible to the browser, normally `/local/name.txt` for `/config/www/name.txt`. Confirm the file can be opened directly from the same Home Assistant session. Browser access is what matters; the card does not read Home Assistant's filesystem directly.
 
 ## Notifications do not arrive
 
-Confirm the configured notify entity or SMTP service exists and works in Home Assistant Developer Tools. HTML support varies between notification providers. Automatic notifications require `notify_on_change`; the message button additionally requires `show_message_button`.
+Confirm that the selected entity or SMTP service works in Home Assistant Developer Tools. Configure each channel separately under **Notifications**. Automatic sending requires a channel mode other than **Off**. Manual sending requires `show_message_button: true` and **Include when sending manually** for that channel.
+
+Use **Plain text** when a Standard Notify provider displays HTML tags. For ntfy, select the dedicated ntfy entity and choose **Markdown** or **Plain text**. SMTP expects the configured service name such as `email_notification`, without the `notify.` prefix.
 
 ## EAN, database or transfer problem
 

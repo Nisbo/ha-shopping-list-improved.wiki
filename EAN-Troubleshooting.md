@@ -1,6 +1,6 @@
 # EAN Troubleshooting
 
-This page covers EAN, Inventory, and ISL transfer behavior in **3.2.0-BETA-9.3**. For general installation and display problems, see [Troubleshooting](Troubleshooting).
+This page covers EAN, Inventory, and ISL transfer behavior in **3.2.0-BETA-9.6**. For general installation and display problems, see [Troubleshooting](Troubleshooting).
 
 ## A physical scanner works but a test event does not
 

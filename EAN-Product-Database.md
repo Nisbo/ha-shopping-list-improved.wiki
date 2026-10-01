@@ -1,6 +1,6 @@
 # EAN Product Database
 
-This page describes the EAN product database in **3.2.0-BETA-9.3**.
+This page describes the EAN product database in **3.2.0-BETA-9.6**.
 
 The card can use a dedicated Home Assistant To-do list as a central product database. Learned products and category assignments are then available to every browser and device using that database.
 

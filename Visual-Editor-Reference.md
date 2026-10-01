@@ -1,6 +1,6 @@
 # Visual Editor Reference
 
-This page mirrors the sections and controls in the Home Assistant visual card editor for **3.2.0-BETA-9.3**. Open a section to see every setting, its purpose, its control and default, the modes where it applies, and the corresponding YAML key.
+This page mirrors the sections and controls in the Home Assistant visual card editor for **3.2.0-BETA-9.6**. Open a section to see every setting, its purpose, its control and default, the modes where it applies, and the corresponding YAML key.
 
 The visual editor remains the easiest way to configure the card. This page is intended as a preview and explanation of what is available. For a compact technical list and the YAML-only compatibility keys, use the [Configuration Reference](Configuration-Reference).
 
@@ -25,7 +25,7 @@ Entity, mode, title, layout, visible controls, Bubble Card support and diagnosti
 | **Show add button** | Shows the Add button. If hidden, press Enter to add an item. | Switch. Default: **On**. | All | `show_submit_button` |
 | **Show QR Scanner Button (only with https)** | Displays the QR scanner button. Allows scanning one or multiple items at once via QR code. For multiple items, each item must be on a separate line. Quantities can be specified in parentheses, e.g., 'Bananas (6)'. You must access Home Assistant via a https:// connection. | Switch. Default: **Off**. | All | `show_qrscan_button` |
 | **Show admin options button** | Displays an admin options button, which opens a dialog to copy browser chips, dynamic categories, and manually assigned items. | Switch. Default: **On**. | All | `show_admin_button` |
-| **Show message button** | Displays (in Shopping List Mode) a message button that allows sending the list via email, Telegram (using 'notify'), or similar. The notify entity must be configured under the Notifications section. | Switch. Default: **Off**. | Shopping | `show_message_button` |
+| **Show message button** | Displays a message button that sends the complete list through every configured notification channel whose manual-send option is enabled. | Switch. Default: **Off**. | Shopping, Inventory | `show_message_button` |
 | **Show 'clear completed' button** | Displays a button to clear all completed items from the list. | Switch. Default: **On**. | All | `show_clear_button` |
 | **Hint text below the input field** | Text shown below the input field for tips or explanations. HTML is allowed. Use a single space to hide the field. | Text field. Default: **localized hint text**. | All | `sub_text` |
 | **Bubble PopUp Card - Mode** | Enable this option if you want to use the card in the Bubble PopUp Card. In the Bubble Card, `background_update: true` and `close_by_clicking_outside: false` must be set for the card to function correctly. | Switch. Default: **Off**. | All | `bubble_card` |
@@ -264,16 +264,41 @@ HTML and PDF export plus the connection settings used by interactive HTML export
 <details>
 <summary><strong>Notifications</strong> — Manual and automatic Home Assistant notifications.</summary>
 
-Manual and automatic Home Assistant notifications.
+The section contains three expandable and independently configured channels. The message button sends the complete list through every configured channel for which manual sending is enabled.
+
+### Standard Notify
 
 | Setting | Description | Control and choices | Mode(s) | YAML key |
 | --- | --- | --- | --- | --- |
-| **Notify-Entity** | The notify entity used e.g. to send the list when the message button is pressed. This entity must be configured in Home Assistant beforehand (e.g. 'notify.mobile_app_xyz' or 'notify.telegram'). Notifications include HTML formatting to improve readability. Make sure the configured notify entity supports HTML formatting. Notifications via SMTP platform are not included here; for SMTP, use the 'notify_entity_smtp' option. | Entity selector. Default: **empty**. | Shopping | `notify_entity` |
-| **Name of your SMTP-Notify-Entity** | Name of the SMTP notify platform (from configuration.yaml) used for sending HTML email notifications. Important: Only the name of the notify platform you set as 'name: myName' is meant here, e.g. 'email_notification', not the full entity like 'notify.email_notification'. | Text field. Default: **empty**. | Shopping | `notify_entity_smtp` |
-| **Notify on change** | Sends a notification via the configured notify entity whenever an item is added, edited, or removed. | Switch. Default: **Off**. | Shopping | `notify_on_change` |
-| **Send always full list** | Sends also the entire list with each notification, rather than just the changed item. | Switch. Default: **Off**. | Shopping | `notify_on_change_all` |
-| **Notify also when item is marked as done** | Also sends a notification when an item is marked as completed. Note: This may result in a large number of notifications if many items are marked as completed during shopping. | Switch. Default: **Off**. | Shopping | `notify_on_done` |
-| **Time before sending notifications** | Defines (in seconds) how long to wait before sending a notification (entire list). This is useful when multiple changes are made in a short time to avoid sending too many notifications. Enter '0' (zero) to disable this feature. | Number field (minimum 0, maximum 300, step 1). Default: **`0`**. | Shopping | `notify_on_change_time` |
+| **Notify entity** | Home Assistant notify entity, for example a Companion App or Telegram entity. | Entity selector. Default: **empty**. | Shopping, Inventory | `notify_entity` |
+| **Automatic notifications** | Select what is sent after changes made through this card. | Fixed dropdown: **Off**, **Change only**, **Full list**, **Change and full list**. Default: **Off**. | Shopping, Inventory | `notify_change_mode` |
+| **Also notify when completed** | Includes changes that mark an item as completed. | Switch. Default: **Off**. | Shopping, Inventory | `notify_on_done` |
+| **Include when sending manually** | Includes this channel when the message button sends the complete list. | Switch. Default: **On**. | Shopping, Inventory | `notify_include_manual` |
+| **Message format** | Removes formatting for plain-text providers or retains the card's HTML. | Fixed dropdown: **Plain text**, **HTML**. Default: **Plain text**. | Shopping, Inventory | `notify_format` |
+| **Delay (seconds)** | Restarts this channel's countdown after each further change and combines the collected changes. | Number field, 0–300. Default: **0**. | Shopping, Inventory | `notify_delay` |
+
+### ntfy
+
+| Setting | Description | Control and choices | Mode(s) | YAML key |
+| --- | --- | --- | --- | --- |
+| **ntfy Notify entity** | Topic entity created by the Home Assistant ntfy integration. | Entity selector filtered to ntfy. Default: **empty**. | Shopping, Inventory | `ntfy_entity` |
+| **Automatic notifications** | Select what is sent after changes made through this card. | Fixed dropdown: **Off**, **Change only**, **Full list**, **Change and full list**. Default: **Off**. | Shopping, Inventory | `ntfy_change_mode` |
+| **Also notify when completed** | Includes changes that mark an item as completed. | Switch. Default: **Off**. | Shopping, Inventory | `ntfy_on_done` |
+| **Include when sending manually** | Includes ntfy when the message button sends the complete list. | Switch. Default: **On**. | Shopping, Inventory | `ntfy_include_manual` |
+| **Message format** | Sends clean plain text or ntfy-compatible Markdown without raw HTML tags. | Fixed dropdown: **Plain text**, **Markdown**. Default: **Markdown**. | Shopping, Inventory | `ntfy_format` |
+| **Delay (seconds)** | Independent ntfy delay and batching period. | Number field, 0–300. Default: **0**. | Shopping, Inventory | `ntfy_delay` |
+
+### Email
+
+| Setting | Description | Control and choices | Mode(s) | YAML key |
+| --- | --- | --- | --- | --- |
+| **SMTP notify entry name** | Service name assigned to the SMTP notify platform in `configuration.yaml`, for example `email_notification`; omit `notify.`. | Text field. Default: **empty**. | Shopping, Inventory | `notify_entity_smtp` |
+| **Automatic notifications** | Select what is sent after changes made through this card. | Fixed dropdown: **Off**, **Change only**, **Full list**, **Change and full list**. Default: **Off**. | Shopping, Inventory | `email_change_mode` |
+| **Also notify when completed** | Includes changes that mark an item as completed. | Switch. Default: **Off**. | Shopping, Inventory | `email_on_done` |
+| **Include when sending manually** | Includes email when the message button sends the complete list. | Switch. Default: **On**. | Shopping, Inventory | `email_include_manual` |
+| **Delay (seconds)** | Independent email delay and batching period. Email output is always HTML. | Number field, 0–300. Default: **0**. | Shopping, Inventory | `email_delay` |
+
+See [Exports and Notifications](Exports-and-Notifications) for setup examples, notification modes, ntfy topics and compatibility with earlier configurations.
 
 </details>
 
