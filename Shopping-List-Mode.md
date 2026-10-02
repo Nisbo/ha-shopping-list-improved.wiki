@@ -30,6 +30,18 @@ Open an item to change its name, category and, where supported, its description.
 
 The **Clear completed** button removes every completed entry from the selected list. Hide the button with `show_clear_button: false` when another client depends on completed entries.
 
+## Buy only when on sale
+
+The item editor provides **Buy only when on sale** for Shopping-list entries. Marked items receive an **On sale** badge in the list. The marker belongs to the shopping entry as a whole, including entries whose name matches one or more EAN products; it is not separate EAN product data and is not used in Inventory or To-do mode.
+
+The feature is visible by default. It can be hidden per card:
+
+```yaml
+shopping_offer_only_enabled: false
+```
+
+Disabling the option hides both the editor control and the badge. Existing markings remain stored and appear again when the option is re-enabled. ISL transfer does not copy the marking to another list. The [list-change script](List-Script-Output) receives `offer_only` and reports a separate `offer_only_changed` event when the value changes.
+
 ## Search and suggestions
 
 - `allow_filter: true` filters the visible list while typing.

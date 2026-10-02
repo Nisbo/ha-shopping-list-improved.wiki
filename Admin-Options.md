@@ -2,7 +2,14 @@
 
 The gear button opens tools for inspecting and maintaining data used by the current card. Show or hide it with `show_admin_button`.
 
-Admin Options are part of the frontend card. The dialog does not create Home Assistant administrator permissions, and several values are local to the current browser.
+Set `admin_button_admin_only: true` to show the button only to users whose Home Assistant account has administrator rights. The default is `false`, so existing cards keep showing the button to every user. This setting controls the button and dialog only: configured scanner processing, EAN lookup, and queue processing continue to operate for non-administrators.
+
+```yaml
+show_admin_button: true
+admin_button_admin_only: true
+```
+
+Admin Options are part of the frontend card. Hiding the button is a user-interface restriction rather than a new backend permission boundary, and several values are local to the current browser.
 
 ## Browser chips
 

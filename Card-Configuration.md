@@ -5,7 +5,7 @@
 Add **Improved Shopping List Card** to a dashboard and open its visual editor. The entity selector is followed by these sections:
 
 - **General settings** — mode, title, hint, layout and common visible controls
-- **Shopping list** — quantity-one display, EAN removal mode and dishes
+- **Shopping list** — quantity-one display, offer-only marking, EAN removal mode and dishes
 - **To-do** — title due information, filters, action behavior and warning thresholds
 - **Inventory** — start mode, timeout, grouped variants, product details and stock marking
 - **Items** — shared sorting, quantities, completed items, search and descriptions
@@ -54,7 +54,7 @@ categories:
 
 The configuration belongs to this card instance. Two cards can display the same To-do entity with different layouts, but card-specific browser data such as local chips and scan queues remain local to each browser/card identity.
 
-The gear button opens [Admin Options](Admin-Options) for browser chips, category helpers, scanner activation, the EAN database, and the local scan queue. These runtime tools are separate from the visual card editor.
+The gear button opens [Admin Options](Admin-Options) for browser chips, category helpers, scanner activation, the EAN database, and the local scan queue. These runtime tools are separate from the visual card editor. The button can optionally be limited to Home Assistant administrators without stopping configured scanner or queue processing for other users.
 
 ## Information stored in list items
 

@@ -31,6 +31,7 @@ The script receives the event name in both `status` and `action`.
 | `item_removed` | An entry was deleted. `quantity` is `0`; `previous_quantity` contains its old quantity. |
 | `quantity_changed` | The quantity of an existing entry changed. |
 | `item_renamed` | The clean item name changed. `previous_name` contains the old name. |
+| `offer_only_changed` | The Shopping-list entry's **Buy only when on sale** marking changed. `previous_offer_only` contains its earlier value. |
 | `inventory_corrected` | Stock was set in the Inventory correction dialog. This does not create an automatic ISL transfer. |
 | `inventory_manual_transfer` | A quantity was sent manually from the correction dialog without changing local stock. |
 
@@ -53,6 +54,8 @@ Category-only, description-only, due-date-only, completion, sorting, and visibil
 | `mode` | `shopping`, `inventory`, or `todo`. |
 | `ean` | Known EAN, or an empty string when there is no single EAN. |
 | `is_ean` | `true` when the item has EAN identity or matching database records. |
+| `offer_only` | `true` when a Shopping-list entry is marked **Buy only when on sale**; otherwise `false`. |
+| `previous_offer_only` | Earlier marking for `offer_only_changed`. |
 | `quantity_before` | Stock before `inventory_corrected`. |
 | `quantity_after` | Stock after `inventory_corrected`. |
 | `quantity_delta` | Difference between the old and new stock. |

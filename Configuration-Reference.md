@@ -1,6 +1,6 @@
 # Configuration Reference
 
-This reference covers **Improved Shopping List Card 3.2.0-BETA-10.6**. It lists the current visual-editor fields and the YAML-only compatibility keys retained for existing cards.
+This reference covers **Improved Shopping List Card 3.2.0-BETA-11.2**. It lists the current visual-editor fields and the YAML-only compatibility keys retained for existing cards.
 
 All options are optional except the practical need for a usable `todo.*` entity. Defaults shown here are the effective card defaults when the key is omitted. Options for another mode are accepted but have no useful effect there.
 
@@ -33,6 +33,7 @@ mode: shopping
 | `show_submit_button` | `boolean` | `true` | All | — | Shows the Add button. If hidden, press Enter to add an item. |
 | `show_qrscan_button` | `boolean` | `false` | All | — | Displays the QR scanner button. Allows scanning one or multiple items at once via QR code. For multiple items, each item must be on a separate line. Quantities can be specified in parentheses, e.g., 'Bananas (6)'. You must access Home Assistant via a https:// connection. |
 | `show_admin_button` | `boolean` | `true` | All | — | Displays an admin options button, which opens a dialog to copy browser chips, dynamic categories, and manually assigned items. |
+| `admin_button_admin_only` | `boolean` | `false` | All | — | Shows the Admin button only to Home Assistant administrators. This hides access to the dialog for other users but does not stop configured scanner, EAN, or queue processing. |
 | `show_message_button` | `boolean` | `false` | Shopping, Inventory | — | Displays a message button that sends the complete list through every configured notification channel whose manual-send option is enabled. |
 | `show_clear_button` | `boolean` | `true` | All | — | Displays a button to clear all completed items from the list. |
 | `sub_text` | `string` | `localized hint` | All | — | Text shown below the input field for tips or explanations. HTML is allowed. Use a single space to hide the field. |
@@ -55,6 +56,7 @@ mode: shopping
 | `acknowledge_deletion` | `boolean` | `true` | All | — | Enables a confirmation dialog when deleting items to prevent accidental deletions. |
 | `show_plus_minus` | `boolean` | `true` | Shopping, Inventory | — | Shows the Plus / Minus Buttons to increase / decrease the quantity. (Not available in 'To-Do List' mode). |
 | `show_quantity_one` | `boolean` | `false` | Shopping, Inventory | — | Also display quantity '1'. If disabled, quantity 1 is omitted for new items. |
+| `shopping_offer_only_enabled` | `boolean` | `true` | Shopping | — | Shows the **Buy only when on sale** control in the item editor and its badge in the list. Disabling it preserves existing markings. |
 | `allow_filter` | `boolean` | `false` | All | — | Allows filtering of the items in the list via the input field. |
 | `allow_suggestions` | `boolean` | `false` | All | — | Shows suggestions below the input field when the entered text matches an item assigned to a category. Clicking a suggestion adds it to the list. Alternatively, you can navigate through the suggestions using the arrow keys and confirm with Enter. |
 | `show_done_hidden_items_in_search` | `boolean` | `true` | All | — | When filtering items in the list, this option ensures that completed (and hidden) items are also included in the search results. |

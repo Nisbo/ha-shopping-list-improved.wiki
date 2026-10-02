@@ -1,6 +1,6 @@
 # ISL Transfer List
 
-This page describes ISL transfer in **3.2.0-BETA-10.6**.
+This page describes ISL transfer in **3.2.0-BETA-11.2**.
 
 The ISL transfer list lets one Improved Shopping List card send resolved shopping actions to another shopping-list card. A dedicated Home Assistant To-do list acts as a persistent queue, so the sending and receiving cards do not have to be visible at the same time.
 

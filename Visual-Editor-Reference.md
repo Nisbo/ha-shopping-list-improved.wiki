@@ -1,6 +1,6 @@
 # Visual Editor Reference
 
-This page mirrors the Home Assistant visual card editor for **3.2.0-BETA-10.6**. Open a section to see its controls, defaults, affected modes, and YAML keys. For a compact technical list and compatibility keys, use the [Configuration Reference](Configuration-Reference).
+This page mirrors the Home Assistant visual card editor for **3.2.0-BETA-11.2**. Open a section to see its controls, defaults, affected modes, and YAML keys. For a compact technical list and compatibility keys, use the [Configuration Reference](Configuration-Reference).
 
 The **To-do list entity** selector (`entity`) appears above the expandable sections. If empty, the card uses Home Assistant's original Shopping List. That entity is suitable for Shopping-list mode; user-created `todo.*` entities provide the description and due-date fields used by To-do and Inventory modes.
 
@@ -19,6 +19,7 @@ The **To-do list entity** selector (`entity`) appears above the expandable secti
 | **Show add button** | Shows Submit; Enter still works when hidden. | Switch; On | All | `show_submit_button` |
 | **Show QR scanner** | Opens the camera scanner; camera access requires HTTPS or another secure context. | Switch; Off | All | `show_qrscan_button` |
 | **Show admin options** | Opens browser data, category, EAN database, processing, and queue tools. | Switch; On | All | `show_admin_button` |
+| **Show admin button to administrators only** | Hides the button from non-administrators while configured scanner, EAN, and queue processing continues. | Switch; Off | All | `admin_button_admin_only` |
 | **Bubble PopUp Card mode** | Applies behavior needed inside a Bubble Card popup. | Switch; Off | All | `bubble_card` |
 | **Debug mode** | Writes extra browser-console diagnostics. | Switch; Off | All | `debug_mode` |
 
@@ -30,6 +31,7 @@ The **To-do list entity** selector (`entity`) appears above the expandable secti
 | Setting | Description | Control/default | YAML key |
 | --- | --- | --- | --- |
 | **Show quantity 1** | Displays quantity `1`; otherwise a single item shows only its name. | Switch; Off | `show_quantity_one` |
+| **Enable offer-only marking** | Shows the item-editor control and list badge for products that should be bought only when on sale. Existing markings remain stored when disabled. | Switch; On | `shopping_offer_only_enabled` |
 | **EAN removal mode by long press** | Holding Add enables EAN removal mode; a normal click or reload ends it. | Switch; Off | `ean_remove_mode` |
 | **Confirm dishes before adding** | Opens a selection dialog before adding a dish. | Switch inside **Dishes**; On | `dishes_confirm_add` |
 | **Dishes** | Reusable item groups. Home Assistant opens YAML/object editing for this structured value. | Object/YAML; empty | `dishes` |

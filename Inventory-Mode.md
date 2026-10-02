@@ -1,6 +1,6 @@
 # Inventory Mode
 
-This page describes Inventory mode in **3.2.0-BETA-10.6**.
+This page describes Inventory mode in **3.2.0-BETA-11.2**.
 
 Inventory mode uses a Home Assistant To-do entity as a simple stock list. It keeps products at quantity zero, provides dedicated stock-in and stock-out controls, and can connect removals to another shopping list through the [ISL transfer list](EAN-Transfer).
 
