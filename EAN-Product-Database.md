@@ -1,6 +1,6 @@
 # EAN Product Database
 
-This page describes the EAN product database in **3.2.0-BETA-11.2**.
+This page describes the EAN product database in **3.2.0-BETA-11.5**.
 
 The card can use a dedicated Home Assistant To-do list as a central product database. Learned products and category assignments are then available to every browser and device using that database.
 
@@ -73,7 +73,7 @@ In **Shopping mode**, stock belongs to the shared list name. A barcode badge sho
 
 In **Inventory mode**, EAN and manual variants are tracked separately when the inventory entity supports descriptions. They can still appear as one grouped total. Correcting stock in an EAN product editor changes that EAN variant only. See [Separate variants and grouped display](Inventory-Mode#separate-variants-and-grouped-display). The EAN database itself never stores stock.
 
-The database has priority over the local EAN file and Open Food Facts. A known database record therefore avoids another online product request.
+The database has priority over the local EAN file and Open Facts. A known database record therefore avoids another online product request.
 
 ## Invalid entries
 
@@ -95,7 +95,7 @@ Select the product count to open the database manager. If invalid entries exist,
 
 The manager provides:
 
-- Live search across product name, brand, category, and EAN
+- Live search across saved product name, original product name, brand, category, and EAN
 - Sorting by product name
 - Sorting by category and then product name, with category headings
 - A separate **No category** group
@@ -114,9 +114,9 @@ Select a product in the database manager. You can:
 - Disable automatic transfer for that product
 - Manually send a quantity to the configured ISL target without reducing local stock
 - Delete the record
-- Request current product data from Open Food Facts
+- Request current product data from Open Facts
 
-EAN, original Open Food Facts name, brand, and package quantity are displayed as read-only information. An Open Food Facts refresh first shows a labeled preview containing product name, brand, package quantity, and image. **Apply and save from Open Food Facts** immediately updates the original name, brand, package quantity, and image while preserving the custom product name, category, and transfer settings.
+EAN, original Open Facts name, brand, and package quantity are displayed as read-only information. An Open Facts refresh first shows a labeled preview containing product name, brand, package quantity, and image. **Apply and save from Open Facts** immediately updates the original name, brand, package quantity, and image while preserving the custom product name, category, and transfer settings.
 
 **Correct stock** changes only the item quantity in the current shopping list and does not create an ISL transfer. **Send to target list** creates a transfer for the entered quantity without deducting it locally. A valid send configuration under **Sync / Transfer** is required for manual sending.
 
@@ -132,18 +132,20 @@ The EAN itself cannot be changed. Delete the record and scan the correct EAN whe
 
 ## Shopping-list indicators
 
-Enable **Use EAN database in search suggestions** to include unique final product names from the database in the card's normal suggestions. Several EANs deliberately mapped to the same name produce one suggestion.
+Enable **Use EAN database in search suggestions** to include unique final product names from the database in the card's normal suggestions. The suggestion search also checks original product names, brands, and complete EAN values. Several EANs deliberately mapped to the same name produce one suggestion, while the metadata of every matching record remains searchable.
+
+With normal list filtering enabled, a visible EAN item can also be found by the original product name or brand stored for its final name. This also applies to grouped names with several EAN records.
 
 Enable **Show EAN icon for assigned items** to display a barcode indicator beside shopping-list items with an exact final-name match. A number is shown when several EANs use that name. Selecting the indicator opens a read-only overview for all matching records. Each entry shows:
 
 - Saved final name as its heading
-- Original Open Food Facts product name
+- Original Open Facts product name
 - EAN
 - Brand
 - Package quantity
 - Category
 
-The upper-right area of each product entry provides an edit action, a refresh action, and a link to the corresponding Open Food Facts product page. A product image appears below the actions when available. Refreshing updates original name, brand, package quantity, and image while preserving the saved final name, category, and transfer settings. The edit action opens the full product editor.
+The upper-right area of each product entry provides an edit action, a refresh action, and a link to the corresponding Open Facts product page. A product image appears below the actions when available. Refreshing updates original name, brand, package quantity, and image while preserving the saved final name, category, and transfer settings. The edit action opens the full product editor.
 
 The normal item editor also displays a barcode action when its exact item name has one or more database matches. Selecting it closes the normal editor first and opens this information view. This prevents a stock change in the EAN editor from leaving another open dialog with a stale quantity.
 

@@ -28,7 +28,7 @@ One scan can produce several statuses in sequence.
 | Status | Meaning |
 | --- | --- |
 | `scan_received` | A valid scan was accepted. Product lookup has not started, so `name` is normally empty. |
-| `product_found` | Product data was found in the configured database, local EAN file, or Open Food Facts. |
+| `product_found` | Product data was found in the configured database, local EAN file, or Open Facts. |
 | `product_not_found` | No product data was found and the unknown-product dialog opened. |
 | `product_review_required` | The product or category review dialog opened. |
 | `product_added` | A new item was added successfully. |

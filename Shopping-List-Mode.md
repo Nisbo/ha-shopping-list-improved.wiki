@@ -44,9 +44,9 @@ Disabling the option hides both the editor control and the badge. Existing marki
 
 ## Search and suggestions
 
-- `allow_filter: true` filters the visible list while typing.
+- `allow_filter: true` filters the visible list while typing. Matching EAN items can also be found by their stored original product name or brand.
 - `allow_suggestions: true` displays matching configured category items.
-- `ean_database_suggestions: true` also searches saved EAN product names and complete EAN values.
+- `ean_database_suggestions: true` also searches saved names, original product names, brands, and complete EAN values from the EAN database.
 - `show_done_hidden_items_in_search: true` includes completed entries in list filtering.
 
 Selecting a suggestion adds it through the normal card workflow. Suggestions can be selected with the mouse or with the arrow keys and Enter.

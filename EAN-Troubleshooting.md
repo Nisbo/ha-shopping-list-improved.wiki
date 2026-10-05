@@ -1,6 +1,6 @@
 # EAN Troubleshooting
 
-This page covers EAN, Inventory, and ISL transfer behavior in **3.2.0-BETA-11.2**. For general installation and display problems, see [Troubleshooting](Troubleshooting).
+This page covers EAN, Inventory, and ISL transfer behavior in **3.2.0-BETA-11.5**. For general installation and display problems, see [Troubleshooting](Troubleshooting).
 
 ## A physical scanner works but a test event does not
 
@@ -38,9 +38,9 @@ Lookup order is:
 
 1. Home Assistant EAN product database;
 2. local EAN file;
-3. Open Food Facts.
+3. Open Facts.
 
-An Open Food Facts `404` can simply mean that the EAN is unknown. The dialog offers **Try again**, **Enter manually**, **Later**, and **Discard**. Temporary online failures are not stored as permanent missing products.
+An Open Facts response without a product can simply mean that the EAN is unknown. The dialog offers **Try again**, **Enter manually**, **Later**, and **Discard**. Temporary online failures are not stored as permanent missing products.
 
 ## A deferred product returns later
 
@@ -56,7 +56,7 @@ Use a dedicated To-do list that supports descriptions. Open **Admin Options → 
 
 The name stored in the EAN database is the final list name. Brand and package quantity remain metadata and are not appended again when that saved record is used.
 
-Open the database manager, edit the product, and save exactly the name that should appear. Refreshing from Open Food Facts updates its original metadata while preserving the custom saved name and category.
+Open the database manager, edit the product, and save exactly the name that should appear. Refreshing from Open Facts updates its original metadata while preserving the custom saved name and category.
 
 ## Brand cannot be toggled in the review dialog
 

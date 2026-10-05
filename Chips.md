@@ -86,6 +86,6 @@ allow_suggestions: true
 ean_database_suggestions: true
 ```
 
-Configured category items are searched by name. EAN database suggestions add unique saved product names and allow searching by the complete EAN. Several EAN records with the same saved name appear as one suggestion.
+Configured category items are searched by name. EAN database suggestions add unique saved product names and allow searching by original product name, brand, or complete EAN. Several EAN records with the same saved name appear as one suggestion while all of their original names and brands remain searchable.
 
 Search ignores case and diacritics and supports multiple words. Use arrow keys and Enter or select a result directly. `allow_filter_chips` filters visible chips while typing; `allow_filter` instead filters current list entries.

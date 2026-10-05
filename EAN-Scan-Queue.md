@@ -1,6 +1,6 @@
 # EAN Scan Queue
 
-This page describes the local EAN scan queue in **3.2.0-BETA-11.2**.
+This page describes the local EAN scan queue in **3.2.0-BETA-11.5**.
 
 The queue allows several products to be scanned without waiting for each product dialog to finish.
 
@@ -80,6 +80,8 @@ Use **Discard** in the product review dialog when only one entry should be remov
 ## Input fields
 
 The normal product name and quantity fields are cleared after a product is added, deferred, or discarded. During processing they temporarily display the EAN and combined scan quantity of the active queue entry.
+
+After queue processing finishes, the card requests one final list refresh. This ensures that inventory stock changes are displayed after the temporary EAN filter has been cleared, even when an earlier Home Assistant update arrived while the scan was still being processed.
 
 ## Important limitations
 

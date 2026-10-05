@@ -1,6 +1,6 @@
 # Improved Shopping List Card
 
-> Wiki updated for **Improved Shopping List Card 3.2.0-BETA-11.2**.
+> Wiki updated for **Improved Shopping List Card 3.2.0-BETA-11.5**.
 
 This wiki documents **Improved Shopping List Card**, a custom Home Assistant Lovelace card for shopping lists, general To-do lists, and lightweight inventory lists.
 

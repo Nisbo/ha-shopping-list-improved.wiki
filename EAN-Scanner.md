@@ -1,6 +1,6 @@
 # EAN Scanner
 
-This page describes the EAN features in **3.2.0-BETA-11.2**.
+This page describes the EAN features in **3.2.0-BETA-11.5**.
 
 The card can look up products from EANs entered manually, scanned with the built-in phone camera over HTTPS, or received through Home Assistant from the optional Bluetooth scanner listed below. Found products can then be added to the visible shopping list.
 
@@ -104,7 +104,7 @@ ean_transfer_non_ean: off
 | `ean_database_entity` | Empty | Optional dedicated To-do entity used as a shared [EAN product database](EAN-Product-Database). Create it yourself and reserve it exclusively for EAN product records. |
 | `ean_script_enabled` | `false` | Enables Home Assistant script calls during the scan workflow. |
 | `ean_script_entity` | Empty | Script receiving scan status and product variables. |
-| `ean_database_suggestions` | `false` | Includes final names from the EAN database in search suggestions. |
+| `ean_database_suggestions` | `false` | Includes final names from the EAN database in search suggestions and allows matching by original product name, brand, or EAN. |
 | `show_ean_database_badge` | `false` | Shows a barcode indicator beside shopping items with matching EAN records. |
 | `ean_transfer_mode` | `disabled` | Controls sending and receiving through an [ISL transfer list](EAN-Transfer). |
 | `ean_transfer_entity` | Empty | Dedicated To-do entity used as the ISL transfer queue. |
@@ -159,13 +159,13 @@ The card searches for product data in this order:
 
 1. Configured [Home Assistant EAN product database](EAN-Product-Database)
 2. Configured local EAN file
-3. Open Food Facts
+3. Open Facts
 
 The Home Assistant EAN product database is a dedicated To-do list that you create yourself and reserve exclusively for EAN product records.
 
-The local file supports EAN-8, UPC-12, EAN-13, and GS1-14 entries. Online lookup through Open Food Facts is currently limited to EAN-13.
+The local file supports EAN-8, UPC-12, EAN-13, and GS1-14 entries. Online lookup through the universal Open Facts API is currently limited to EAN-13. It can resolve records from Open Food Facts, Open Products Facts, Open Beauty Facts, and Open Pet Food Facts, including household and cleaning products that are not food.
 
-Open Food Facts names are selected in this order:
+Open Facts names are selected in this order:
 
 1. Product name matching the Home Assistant language
 2. English product name
@@ -204,9 +204,9 @@ Product names are intentionally matched exactly. If a shopping-list item is rena
 
 ## Database suggestions and indicators
 
-Enable `ean_database_suggestions` to add unique final names from the EAN database to normal search suggestions. Searching by a stored EAN also returns its product. Multiple EANs with the same final name produce one suggestion.
+Enable `ean_database_suggestions` to add unique final names from the EAN database to normal search suggestions. Suggestions can be found by final name, original product name, brand, or stored EAN. Multiple EANs with the same final name produce one suggestion and all of their original names and brands remain searchable.
 
-Enable `show_ean_database_badge` to show a discreet barcode indicator beside shopping-list items whose exact final name has one or more database records. Selecting it opens product details, editing, Open Food Facts links, and refresh controls. See [EAN product database](EAN-Product-Database#shopping-list-indicators).
+Enable `show_ean_database_badge` to show a discreet barcode indicator beside shopping-list items whose exact final name has one or more database records. Selecting it opens product details, editing, Open Facts links, and refresh controls. See [EAN product database](EAN-Product-Database#shopping-list-indicators).
 
 ## Transfer actions between lists
 

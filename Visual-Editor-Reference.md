@@ -1,6 +1,6 @@
 # Visual Editor Reference
 
-This page mirrors the Home Assistant visual card editor for **3.2.0-BETA-11.2**. Open a section to see its controls, defaults, affected modes, and YAML keys. For a compact technical list and compatibility keys, use the [Configuration Reference](Configuration-Reference).
+This page mirrors the Home Assistant visual card editor for **3.2.0-BETA-11.5**. Open a section to see its controls, defaults, affected modes, and YAML keys. For a compact technical list and compatibility keys, use the [Configuration Reference](Configuration-Reference).
 
 The **To-do list entity** selector (`entity`) appears above the expandable sections. If empty, the card uses Home Assistant's original Shopping List. That entity is suitable for Shopping-list mode; user-created `todo.*` entities provide the description and due-date fields used by To-do and Inventory modes.
 
@@ -95,8 +95,8 @@ The four marking settings are inside **Stock marking**. See [Inventory Mode](Inv
 | **Completed items** | Shows, hides, or moves completed rows to the category end. | `show`, `hide`, `end`; `show` | Shopping, To-do | `acknowledged` |
 | **Confirm deletion** | Confirms item deletion; To-do uses its action dialog. | Switch; On | Shopping, Inventory | `acknowledge_deletion` |
 | **Show Clear completed** | Shows bulk removal; Inventory always protects its hidden stock records. | Switch; On | Shopping, To-do | `show_clear_button` |
-| **Allow filtering** | Filters displayed rows through input. | Switch; Off | All | `allow_filter` |
-| **Show suggestions** | Suggests category items and, when enabled separately, EAN database products/EANs. | Switch; Off | All | `allow_suggestions` |
+| **Allow filtering** | Filters displayed rows through input; EAN items also match their original product name and brand. | Switch; Off | All | `allow_filter` |
+| **Show suggestions** | Suggests category items and, when enabled separately, EAN database names, original names, brands, and EANs. | Switch; Off | All | `allow_suggestions` |
 | **Include completed/hidden in search** | Extends Shopping/To-do results; Inventory uses its own hidden filter. | Switch; On | Shopping, To-do | `show_done_hidden_items_in_search` |
 | **Capitalize first letter** | Capitalizes the first input character. | Switch; Off | All | `capitalize_first_letter` |
 | **Show descriptions** | Shows supported descriptions; Inventory reserves them for metadata. | Switch; Off | Shopping, To-do | `show_descriptions` |
@@ -113,7 +113,7 @@ Manual and camera EAN recognition works without the device switch. Only incoming
 | **Append brand** | Adds the separate brand unless already present in the product name. | Switch; Off | `show_ean_brand` |
 | **Append product quantity** | Adds package quantity to the generated name. | Switch; Off | `show_ean_quantity` |
 | **Create EAN chips** | Creates a local chip after recognized scanner, camera, or manual EAN input when local chips are enabled. | Switch; Off | `ean_create_chip` |
-| **EAN database suggestions** | Adds products and EAN matching; **Show suggestions** must also be enabled. | Switch; Off | `ean_database_suggestions` |
+| **EAN database suggestions** | Adds matching by saved name, original product name, brand, and EAN; **Show suggestions** must also be enabled. | Switch; Off | `ean_database_suggestions` |
 | **Show EAN icon** | Shows a barcode badge that opens matching records. | Switch; Off | `show_ean_database_badge` |
 | **Run EAN script** | Sends EAN events and product data to a script. | Switch; Off | `ean_script_enabled` |
 | **EAN script** | Receiving script; see [EAN Script Output](EAN-Script-Output). | Script entity; empty | `ean_script_entity` |

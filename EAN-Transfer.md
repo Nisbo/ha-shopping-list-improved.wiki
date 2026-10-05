@@ -1,6 +1,6 @@
 # ISL Transfer List
 
-This page describes ISL transfer in **3.2.0-BETA-11.2**.
+This page describes ISL transfer in **3.2.0-BETA-11.5**.
 
 The ISL transfer list lets one Improved Shopping List card send resolved shopping actions to another shopping-list card. A dedicated Home Assistant To-do list acts as a persistent queue, so the sending and receiving cards do not have to be visible at the same time.
 
@@ -68,7 +68,7 @@ Before an EAN transfer is created, the sender completes normal product resolutio
 
 1. Check its Home Assistant EAN database.
 2. Check the optional local EAN file.
-3. Query Open Food Facts when needed.
+3. Query Open Facts when needed.
 4. Ask for a name or category when user review is required.
 5. Save the confirmed product when an EAN database is configured.
 6. Write the resolved action and complete product snapshot to the transfer list.

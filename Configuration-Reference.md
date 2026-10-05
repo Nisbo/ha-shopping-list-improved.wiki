@@ -1,6 +1,6 @@
 # Configuration Reference
 
-This reference covers **Improved Shopping List Card 3.2.0-BETA-11.2**. It lists the current visual-editor fields and the YAML-only compatibility keys retained for existing cards.
+This reference covers **Improved Shopping List Card 3.2.0-BETA-11.5**. It lists the current visual-editor fields and the YAML-only compatibility keys retained for existing cards.
 
 All options are optional except the practical need for a usable `todo.*` entity. Defaults shown here are the effective card defaults when the key is omitted. Options for another mode are accepted but have no useful effect there.
 
@@ -57,7 +57,7 @@ mode: shopping
 | `show_plus_minus` | `boolean` | `true` | Shopping, Inventory | — | Shows the Plus / Minus Buttons to increase / decrease the quantity. (Not available in 'To-Do List' mode). |
 | `show_quantity_one` | `boolean` | `false` | Shopping, Inventory | — | Also display quantity '1'. If disabled, quantity 1 is omitted for new items. |
 | `shopping_offer_only_enabled` | `boolean` | `true` | Shopping | — | Shows the **Buy only when on sale** control in the item editor and its badge in the list. Disabling it preserves existing markings. |
-| `allow_filter` | `boolean` | `false` | All | — | Allows filtering of the items in the list via the input field. |
+| `allow_filter` | `boolean` | `false` | All | — | Allows filtering of the items in the list via the input field. EAN items can also be found by their stored original product name and brand. |
 | `allow_suggestions` | `boolean` | `false` | All | — | Shows suggestions below the input field when the entered text matches an item assigned to a category. Clicking a suggestion adds it to the list. Alternatively, you can navigate through the suggestions using the arrow keys and confirm with Enter. |
 | `show_done_hidden_items_in_search` | `boolean` | `true` | All | — | When filtering items in the list, this option ensures that completed (and hidden) items are also included in the search results. |
 | `capitalize_first_letter` | `boolean` | `false` | All | — | If enabled, the first letter in the input field will be automatically capitalized. |
@@ -84,7 +84,7 @@ mode: shopping
 | `show_ean_quantity` | `boolean` | `false` | Shopping, Inventory | — | Append the package quantity from EAN product data. |
 | `ean_create_chip` | `boolean` | `false` | Shopping, Inventory | — | Creates a local chip after adding a product recognized by EAN, provided that local chip creation is enabled globally. This applies to Bluetooth scanners, the camera, and manually entered EANs. |
 | `ean_remove_mode` | `boolean` | `false` | Shopping, Inventory | — | Hold the Add button for one second to activate removal mode. EAN scans then reduce the quantity of a matching item or remove it from the list. A normal click on the button or reloading the page ends the mode. The Add button must be visible. |
-| `ean_database_suggestions` | `boolean` | `false` | Shopping, Inventory | — | Adds unique product names from the EAN database to the normal search suggestions. Products can also be found by their EAN. Multiple EANs with the same product name are suggested only once. |
+| `ean_database_suggestions` | `boolean` | `false` | Shopping, Inventory | — | Adds unique product names from the EAN database to the normal search suggestions. Products can also be found by original product name, brand, or EAN. Multiple EANs with the same product name are suggested only once. |
 | `show_ean_database_badge` | `boolean` | `false` | Shopping, Inventory | — | Show a barcode badge for names that match saved EAN products. |
 | `ean_script_enabled` | `boolean` | `false` | Shopping, Inventory | — | Calls the selected Home Assistant script with the status and product data when an EAN event occurs. |
 | `ean_script_entity` | `entity ID` | empty | Shopping, Inventory | — | Home Assistant script called for EAN workflow events. |
