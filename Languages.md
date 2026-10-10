@@ -1,11 +1,12 @@
 # Languages
 
-The card follows the language selected in Home Assistant. Built-in translations are available for:
+The card follows the language selected in Home Assistant. Complete built-in translations are available for:
 
 - German (`de`)
 - English (`en`)
 - Spanish (`es`)
-- French (`fr`)
+
+French (`fr`) is also available. Text that has not yet been translated into French falls back to English.
 
 All dictionaries apply to both the card interface and visual editor. If an individual translation key is unavailable, that text falls back to English.
 

@@ -56,7 +56,7 @@ Camera access requires a secure browser context. Use Home Assistant through HTTP
 
 ## A long edit dialog cannot be scrolled on a phone
 
-Update to 3.2.0-BETA-9.6 or newer. Edit dialogs constrain their height to the visible screen and keep touch and wheel scrolling inside the dialog. In landscape orientation, reaching the top or bottom of the dialog no longer passes the gesture to the dashboard behind it.
+Update to 3.2.0 or newer. Edit dialogs constrain their height to the visible screen and keep touch and wheel scrolling inside the dialog. In landscape orientation, reaching the top or bottom of the dialog no longer passes the gesture to the dashboard behind it.
 
 ## External text files do not load
 

@@ -1,6 +1,6 @@
 # Configuration Reference
 
-This reference covers **Improved Shopping List Card 3.2.0-BETA-11.5**. It lists the current visual-editor fields and the YAML-only compatibility keys retained for existing cards.
+This reference covers **Improved Shopping List Card 3.2.0**. It lists the current visual-editor fields and the YAML-only compatibility keys retained for existing cards.
 
 All options are optional except the practical need for a usable `todo.*` entity. Defaults shown here are the effective card defaults when the key is omitted. Options for another mode are accepted but have no useful effect there.
 

@@ -1,6 +1,6 @@
 # Visual Editor Reference
 
-This page mirrors the Home Assistant visual card editor for **3.2.0-BETA-11.5**. Open a section to see its controls, defaults, affected modes, and YAML keys. For a compact technical list and compatibility keys, use the [Configuration Reference](Configuration-Reference).
+This page mirrors the Home Assistant visual card editor for **3.2.0**. Open a section to see its controls, defaults, affected modes, and YAML keys. For a compact technical list and compatibility keys, use the [Configuration Reference](Configuration-Reference).
 
 The **To-do list entity** selector (`entity`) appears above the expandable sections. If empty, the card uses Home Assistant's original Shopping List. That entity is suitable for Shopping-list mode; user-created `todo.*` entities provide the description and due-date fields used by To-do and Inventory modes.
 
