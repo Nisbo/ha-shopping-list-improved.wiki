@@ -26,6 +26,10 @@ show_export_button_pdf: true
 
 The PDF is an offline document. Checking entries inside the PDF does not synchronize them with Home Assistant.
 
+## Android Companion app downloads
+
+Version 3.3.0 includes the export fix first provided in the 3.2.1 pre-release. Both HTML and PDF downloads keep their temporary Blob URL valid for 10 seconds so the Android app can read it asynchronously. The download starts immediately; the delay only controls cleanup. No server-side export setup is required for this fix.
+
 ## Notification channels
 
 The card provides three independent channels. They can be enabled separately or used at the same time:

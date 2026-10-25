@@ -59,6 +59,21 @@ Category and dish chips are added by their own options.
 
 Enable `show_category_chips` to create a collapsible chip for every configured category containing items. Enable `show_category_add_all` to show an **All** action. It opens a selection dialog with every category item selected; unwanted entries can be deselected before adding.
 
+### Automatic collapsing (3.3.0)
+
+Set `category_chips_collapse_timeout` to automatically close expanded category chips after a period of time. This controls the quick-add category chips, not the category headings of the main list.
+
+```yaml
+show_category_chips: true
+category_chips_collapse_timeout: 30
+```
+
+- The value is in whole seconds, from **0 to 3600**. **0** is the default and disables automatic collapsing.
+- Expanding a category starts the countdown. Expanding another category restarts the shared countdown; when it expires, all category chips collapse.
+- Categories restored as expanded after a reload also start a countdown. Background refreshes do not extend an already running countdown.
+- The collapsed state is saved in this browser, including categories currently hidden by the chip search. Changing or disabling the timeout cancels the previous countdown.
+- In the visual editor, find **Auto-collapse category chips (seconds)** in the **Categories** section.
+
 With `chips_with_cat_color: true`, matching chips use category colors. Color priority is: highlighted word, category, global, standard, browser.
 
 ## Global chip file

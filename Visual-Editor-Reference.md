@@ -182,6 +182,7 @@ Colors are in **Color settings**.
 | **Category display** | Grouped headings, hidden headings with category order, or hidden headings with global sorting. Assignment remains active. | `grouped`, `hidden_category_order`, `hidden_global_order`; `grouped` | `category_display` |
 | **Merge mode** | Source selection, priority, and sorting. | Dropdown; `local_only` | `category_merge_mode` |
 | **Global category file** | Path such as `/local/categories.txt`. | Text; empty | `category_file` |
+| **Auto-collapse category chips (seconds)** | Closes all expanded quick-add category chips after the timeout; expanding a category restarts it. | 0–3600 seconds; `0` disables | `category_chips_collapse_timeout` |
 
 <details>
 <summary>Category merge values</summary>

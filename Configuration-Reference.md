@@ -117,6 +117,7 @@ mode: shopping
 | `chip_merge` | `string` | `combined` | All | `combined`, `standard_first`, `browser_first`, `global_only`, `global_combined` | Determines how global, standard and browser chips are combined and displayed. |
 | `show_category_chips` | `boolean` | `false` | All | — | Automatically generates chips based on items assigned to a category. Each category is displayed as a collapsible chip, provided the category contains at least one item. |
 | `show_category_add_all` | `boolean` | `false` | All | — | Shows an 'All' chip inside expanded category chips. It opens a selection dialog so all or selected category items can be added at once. |
+| `category_chips_collapse_timeout` | `number` | `0` | All | Whole seconds, 0–3600 | Automatically collapses all expanded category chips after this delay. Expanding a category restarts the countdown; 0 disables it. Category chips must be enabled. |
 | `chips` | `string` | empty | All | — | Defines default chips, e.g. 'Milk,Eggs,Bread'. |
 | `highlight_words` | `string` | empty | All | — | List of words that should be highlighted in chips (by background). Enter as comma- or semicolon-separated list, e.g. 'Butter,Bananas,Flour'. |
 | `chips_with_cat_color` | `boolean` | `true` | All | — | If a chip is assigned as an 'item' to a category and that category has a color defined, the chip will be displayed in the category's color. The order of color priority is: Highlight > Category > Global > Standard > Browser. |
